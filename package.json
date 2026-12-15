@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "setup": "tsx src/setup.ts",
+    "setup:ibkr": "tsx src/setup.ts --ibkr",
+    "ibkr:test": "tsx src/ibkr/flexClient.ts",
     "dev": "tsx src/index.ts",
     "start": "tsx src/index.ts",
     "rerun": "tsx src/index.ts --force --open",

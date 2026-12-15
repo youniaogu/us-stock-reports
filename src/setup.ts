@@ -147,6 +147,7 @@ async function promptSecret(
 }
 
 async function main(): Promise<void> {
+  const ibkrOnly = process.argv.includes("--ibkr");
   const baseText = fs.existsSync(ENV_PATH)
     ? fs.readFileSync(ENV_PATH, "utf-8")
     : fs.existsSync(ENV_EXAMPLE_PATH)
@@ -154,6 +155,59 @@ async function main(): Promise<void> {
       : "";
 
   const existing = parseEnvFile(baseText);
+  const sharedRl = input.isTTY ? undefined : createInterface({ input, output });
+  const updates: Record<string, string> = {};
+
+  if (ibkrOnly) {
+    console.log("=== IBKR Flex 只读接口交互配置 ===");
+    const existingFlexToken = existing.get("IBKR_FLEX_TOKEN") ?? "";
+    const maskedFlex = maskSecret(existingFlexToken);
+    if (maskedFlex) {
+      console.log(`检测到已配置 IBKR_FLEX_TOKEN: ${maskedFlex}（直接回车保留原值）`);
+    }
+
+    let flexToken = await promptSecret("请输入 IBKR Flex Token: ", sharedRl);
+    if (!flexToken && maskedFlex) flexToken = existingFlexToken;
+
+    const rl = sharedRl ?? createInterface({ input, output });
+    try {
+      const currentQueryId = existing.get("IBKR_FLEX_QUERY_ID") ?? "";
+      const queryId =
+        (await askOptional(
+          rl,
+          `请输入 IBKR Flex Query ID${currentQueryId ? ` [${currentQueryId}]` : ""}: `
+        )) || currentQueryId;
+
+      if (!flexToken || !queryId) {
+        console.error("Flex Token 和 Query ID 均不能为空，已退出。");
+        process.exit(1);
+      }
+
+      const maskAns = (
+        await askOptional(
+          rl,
+          "是否开启金额脱敏（仅向 DeepSeek 发送标的/仓位占比%/浮盈亏%，不传总资金与绝对金额）？[Y/n]: "
+        )
+      ).toLowerCase();
+
+      updates.IBKR_FLEX_TOKEN = flexToken;
+      updates.IBKR_FLEX_QUERY_ID = queryId;
+      updates.IBKR_MASK_AMOUNTS =
+        maskAns === "n" || maskAns === "no" ? "false" : "true";
+    } finally {
+      rl.close();
+    }
+
+    const nextEnv = upsertEnvText(baseText, updates);
+    fs.writeFileSync(ENV_PATH, nextEnv, { encoding: "utf-8", mode: 0o600 });
+    console.log(`\nIBKR Flex 配置已写入 ${ENV_PATH}（权限 600）。`);
+    console.log("接下来可先验证连接与脱敏效果：");
+    console.log("  npm run ibkr:test");
+    console.log("验证通过后，强制重跑今天研报即可看到 IBKR 持仓建议：");
+    console.log("  npm run rerun");
+    return;
+  }
+
   const existingKey = existing.get("OPENROUTER_API_KEY") ?? "";
   const masked = maskSecret(existingKey);
 
@@ -161,8 +215,6 @@ async function main(): Promise<void> {
   if (masked) {
     console.log(`检测到已配置 OPENROUTER_API_KEY: ${masked}（直接回车保留原值）`);
   }
-
-  const sharedRl = input.isTTY ? undefined : createInterface({ input, output });
 
   let apiKey = await promptSecret("请输入 OpenRouter API Key: ", sharedRl);
   if (!apiKey && masked) {
@@ -175,9 +227,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const updates: Record<string, string> = {
-    OPENROUTER_API_KEY: apiKey,
-  };
+  updates.OPENROUTER_API_KEY = apiKey;
 
   const rl = sharedRl ?? createInterface({ input, output });
   try {

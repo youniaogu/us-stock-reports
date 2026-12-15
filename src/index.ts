@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { formatLocalDate, loadConfig } from "./config.js";
-import { fetchIbkrPortfolioViaMcp } from "./ibkr/mcpClient.js";
+import { fetchIbkrPortfolio } from "./ibkr/index.js";
 import { analyzeVideo, synthesizePortfolioAdvice } from "./llm/analyzer.js";
 import { publishReportsToGitHubPages } from "./publish/githubPages.js";
 import { writeReportFiles } from "./report/htmlGenerator.js";
@@ -143,8 +143,8 @@ async function main(): Promise<void> {
       targetDate
     );
 
-    // 4. Optional IBKR MCP portfolio snapshot + cross-check advice
-    const ibkrSnapshot = await fetchIbkrPortfolioViaMcp(config);
+    // 4. Optional IBKR portfolio snapshot (Flex read-only preferred, MCP fallback) + cross-check advice
+    const ibkrSnapshot = await fetchIbkrPortfolio(config);
     const portfolioAdvice =
       !flags.dryRun && ibkrSnapshot.connected
         ? await synthesizePortfolioAdvice({

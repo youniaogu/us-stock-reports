@@ -10,6 +10,9 @@ export interface AppConfig {
   youtubeChannelUrl: string;
   youtubeChannelId: string;
   timezone: string;
+  ibkrFlexToken: string;
+  ibkrFlexQueryId: string;
+  ibkrMaskAmounts: boolean;
   ibkrMcpCommand: string;
   ibkrMcpArgs: string[];
   ibkrMcpEnv: Record<string, string>;
@@ -60,6 +63,11 @@ export function loadConfig(): AppConfig {
       process.env.YOUTUBE_CHANNEL_ID ?? "UCFQsi7WaF5X41tcuOryDk8w"
     ).trim(),
     timezone: (process.env.TIMEZONE ?? "Asia/Shanghai").trim(),
+    ibkrFlexToken: (process.env.IBKR_FLEX_TOKEN ?? "").trim(),
+    ibkrFlexQueryId: (process.env.IBKR_FLEX_QUERY_ID ?? "").trim(),
+    ibkrMaskAmounts:
+      (process.env.IBKR_MASK_AMOUNTS ?? "true").trim().toLowerCase() !==
+      "false",
     ibkrMcpCommand: (process.env.IBKR_MCP_COMMAND ?? "").trim(),
     ibkrMcpArgs: parseArgsList(process.env.IBKR_MCP_ARGS),
     ibkrMcpEnv: parseJsonEnv(process.env.IBKR_MCP_ENV_JSON),

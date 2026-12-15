@@ -168,7 +168,7 @@ function renderIbkrSection(report: DailyReport): string {
         <div class="section-label">IBKR 持仓联动建议</div>
         <p class="muted">
           状态：${escapeHtml(ibkrSnapshot.sourceLabel)}
-          ${ibkrSnapshot.error ? ` — ${escapeHtml(ibkrSnapshot.error)}` : "（在 .env 配置 IBKR_MCP_COMMAND 后，此处将自动结合你的 IBKR 持仓输出交叉风控与操作建议）"}
+          ${ibkrSnapshot.error ? ` — ${escapeHtml(ibkrSnapshot.error)}` : "（运行 npm run setup:ibkr 配置只读 Flex Token 后，此处将自动结合你的 IBKR 持仓输出交叉风控与操作建议）"}
         </p>
       </section>
     `;
