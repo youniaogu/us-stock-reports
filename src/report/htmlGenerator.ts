@@ -297,6 +297,33 @@ function renderHistorySection(report: DailyReport): string {
   `;
 }
 
+function renderFutuNewsSection(report: DailyReport): string {
+  const headlines = report.futuNews?.headlines ?? [];
+  const flashes = report.futuNews?.flashes ?? [];
+  const items = [...headlines.slice(0, 6), ...flashes.slice(0, 4)];
+  if (items.length === 0) return "";
+
+  return `
+    <section class="card">
+      <div class="section-label">富途美股热点要闻 & 7×24 快讯（同期市场舆情）</div>
+      <ul class="clean-list">
+        ${items
+          .map((item) => {
+            const titleHtml = item.url
+              ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a>`
+              : escapeHtml(item.title);
+            return `<li>
+              <span class="pill">${item.kind === "headline" ? "要闻" : "快讯"}</span>
+              ${titleHtml}
+              ${item.source ? `<span class="muted">（${escapeHtml(item.source)}）</span>` : ""}
+            </li>`;
+          })
+          .join("")}
+      </ul>
+    </section>
+  `;
+}
+
 /**
  * Report 1: Public Video Analysis Report (NO private IBKR data — safe for WeChat & GitHub Pages)
  */
@@ -370,6 +397,7 @@ export function renderPublicReportHtml(report: DailyReport): string {
 
     ${mainBody}
     ${renderHistorySection(report)}
+    ${renderFutuNewsSection(report)}
 
     <footer class="footer">
       US Stock Specialist Agent · 公开视频观点解析，仅供研究参考，不构成任何投资建议。
@@ -416,10 +444,22 @@ export function renderPrivateIbkrReportHtml(report: DailyReport): string {
       ${
         portfolioAdvice
           ? `<section class="card">
-              <div class="section-label">组合整体诊断</div>
+              <div class="section-label">组合整体诊断（犀牛哥指引 × 富途热点 × IBKR 持仓）</div>
               <div class="summary-box">
                 <p>${escapeHtml(portfolioAdvice.overview)}</p>
               </div>
+
+              ${
+                portfolioAdvice.newsHighlights &&
+                portfolioAdvice.newsHighlights.length > 0
+                  ? `<div class="subsection">
+                      <div class="section-label">富途热点新闻影响评估</div>
+                      <ul class="clean-list">
+                        ${portfolioAdvice.newsHighlights.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}
+                      </ul>
+                    </div>`
+                  : ""
+              }
 
               ${
                 portfolioAdvice.positionAlerts.length > 0

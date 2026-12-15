@@ -4,6 +4,7 @@ import path from "node:path";
 import { formatLocalDate, loadConfig } from "./config.js";
 import { fetchIbkrPortfolio } from "./ibkr/index.js";
 import { analyzeVideo, synthesizePortfolioAdvice } from "./llm/analyzer.js";
+import { fetchFutuHotNews } from "./news/futu.js";
 import { publishReportsToGitHubPages } from "./publish/githubPages.js";
 import { writeReportFiles } from "./report/htmlGenerator.js";
 import { exportHtmlToPng } from "./report/imageExporter.js";
@@ -157,13 +158,18 @@ async function main(): Promise<void> {
       targetDate
     );
 
-    // 4. Optional IBKR portfolio snapshot (Flex read-only preferred, MCP fallback) + cross-check advice
-    const ibkrSnapshot = await fetchIbkrPortfolio(config);
+    // 4. Fetch Futu hot news & 7x24 flashes + IBKR portfolio snapshot in parallel
+    const [futuNews, ibkrSnapshot] = await Promise.all([
+      fetchFutuHotNews({ maxHeadlines: 18, maxFlashes: 18 }),
+      fetchIbkrPortfolio(config),
+    ]);
+
     const portfolioAdvice =
       !flags.dryRun && ibkrSnapshot.connected
         ? await synthesizePortfolioAdvice({
             analyses,
             historicalComparisons,
+            futuNews,
             ibkrSnapshot,
             config,
           })
@@ -180,6 +186,7 @@ async function main(): Promise<void> {
       skippedMembersCount: feed.skippedMembersCount,
       analyses,
       historicalComparisons,
+      futuNews,
       ibkrSnapshot,
       portfolioAdvice,
       modelInfo: {

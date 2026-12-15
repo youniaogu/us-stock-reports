@@ -1,3 +1,5 @@
+import type { FutuNewsBundle } from "./news/futu.js";
+
 export type Sentiment = "bullish" | "bearish" | "neutral" | "cautious";
 
 export interface YouTubeVideo {
@@ -62,6 +64,7 @@ export interface IbkrPortfolioSnapshot {
 
 export interface PortfolioAdvice {
   overview: string;
+  newsHighlights?: string[];
   positionAlerts: Array<{
     ticker: string;
     relevance: string;
@@ -81,6 +84,7 @@ export interface DailyReport {
   skippedMembersCount: number;
   analyses: VideoAnalysis[];
   historicalComparisons: Record<string, HistoricalTickerView[]>;
+  futuNews?: FutuNewsBundle;
   ibkrSnapshot: IbkrPortfolioSnapshot;
   portfolioAdvice?: PortfolioAdvice;
   modelInfo: {

@@ -1,4 +1,5 @@
 import type { AppConfig } from "../config.js";
+import { formatFutuNewsForPrompt, type FutuNewsBundle } from "../news/futu.js";
 import type {
   HistoricalTickerView,
   IbkrPortfolioSnapshot,
@@ -157,34 +158,56 @@ ${ANALYSIS_JSON_SCHEMA_HINT}`,
 export async function synthesizePortfolioAdvice(options: {
   analyses: VideoAnalysis[];
   historicalComparisons: Record<string, HistoricalTickerView[]>;
+  futuNews?: FutuNewsBundle;
   ibkrSnapshot: IbkrPortfolioSnapshot;
   config: AppConfig;
 }): Promise<PortfolioAdvice | undefined> {
-  if (!options.ibkrSnapshot.connected || options.analyses.length === 0) {
+  if (!options.ibkrSnapshot.connected) {
     return undefined;
   }
 
-  const prompt = `你是一位严谨的美股私人投研顾问。请结合：
-1) 犀牛哥今日视频分析结果
-2) 犀牛哥近期历史观点（若有）
-3) 用户当前 IBKR 真实持仓与账户概览
+  const hasVideo = options.analyses.length > 0;
+  const hasNews = Boolean(
+    options.futuNews &&
+      (options.futuNews.headlines.length > 0 ||
+        options.futuNews.flashes.length > 0)
+  );
+  if (!hasVideo && !hasNews) {
+    return undefined;
+  }
 
-请输出针对用户实际持仓的交叉分析与风控/观察建议（严格返回 JSON）：
+  const futuNewsText = options.futuNews
+    ? formatFutuNewsForPrompt(options.futuNews)
+    : "（暂无富途热点新闻）";
+
+  const prompt = `你是一位严谨的美股私人投研顾问。请综合以下四类信息，给出针对用户真实 IBKR 持仓的深度诊断与风控建议：
+1) 犀牛哥今日视频分析与操作指引
+2) 富途（Futu）美股热点要闻与 7×24 实时快讯（重点识别对美股大盘、AI/科技板块及用户持仓标的的突发催化或利空！）
+3) 犀牛哥近期历史观点（若有）
+4) 用户当前 IBKR 真实持仓与现金占比（金额已脱敏）
+
+请严格返回合法 JSON：
 {
-  "overview": "2-3 句话总览当前 IBKR 持仓与犀牛哥今日观点的整体契合度/风险点",
+  "overview": "2-4 句话总览：结合犀牛哥观点与富途最新热点新闻，评估用户当前 IBKR 持仓的整体机会、风险暴露与仓位匹配度",
+  "newsHighlights": [
+    "从富途热点新闻中提炼 2-4 条与用户持仓或美股主线最相关的核心消息及其影响解读（若富途新闻与持仓直接相关，明确指出对应标的）"
+  ],
   "positionAlerts": [
     {
-      "ticker": "标的Ticker",
-      "relevance": "与用户持仓及今日视频观点的关联说明",
-      "suggestion": "具体观察/仓位/风控建议（客观克制，不替用户做盲目喊单）",
+      "ticker": "用户持仓标的Ticker",
+      "relevance": "同时结合犀牛哥观点 + 富途最新热点新闻，说明该标的当前的催化/利空/技术面处境及用户当前浮盈亏状态",
+      "suggestion": "具体观察/仓位/风控建议（客观克制，不替用户盲目喊单）",
       "riskLevel": "high | medium | low"
     }
   ],
-  "generalSuggestions": ["组合层面建议1", "建议2"]
+  "generalSuggestions": ["账户组合层面（含现金占比、集中度、对冲/分批节奏）建议1", "建议2"]
 }
 
-=== 今日视频分析 ===
-${JSON.stringify(options.analyses, null, 2)}
+=== 今日犀牛哥视频分析 ===
+${hasVideo ? JSON.stringify(options.analyses, null, 2) : "（今日暂无新视频）"}
+
+=== 富途（Futu）热点新闻与 7×24 快讯 ===
+${futuNewsText}
 
 === 历史观点对比 ===
 ${JSON.stringify(options.historicalComparisons, null, 2)}
@@ -196,7 +219,7 @@ ${options.ibkrSnapshot.rawSummaryText || "无"}
 ${options.ibkrSnapshot.rawPositionsText || "无"}`;
 
   console.log(
-    `[llm] Synthesizing IBKR portfolio advice via ${options.config.openrouterAnalysisModel}...`
+    `[llm] Synthesizing IBKR portfolio advice (Video + Futu News + IBKR) via ${options.config.openrouterAnalysisModel}...`
   );
 
   const raw = await callOpenRouter({
@@ -206,7 +229,7 @@ ${options.ibkrSnapshot.rawPositionsText || "无"}`;
       {
         role: "system",
         content:
-          "你是专业美股投研顾问，输出客观、量化意识强、强调风险控制的中文 JSON 建议。",
+          "你是专业美股投研顾问，擅长将博主视频指引、富途实时热点新闻与个人持仓结构交叉验证，输出客观、强调风控的中文 JSON 建议。",
       },
       { role: "user", content: prompt },
     ],
@@ -216,7 +239,10 @@ ${options.ibkrSnapshot.rawPositionsText || "无"}`;
 
   const parsed = extractJsonFromLlmOutput<PortfolioAdvice>(raw);
   return {
-    overview: parsed.overview || "已完成持仓交叉分析。",
+    overview: parsed.overview || "已完成综合持仓分析。",
+    newsHighlights: Array.isArray(parsed.newsHighlights)
+      ? parsed.newsHighlights.map((s) => String(s).trim()).filter(Boolean)
+      : [],
     positionAlerts: Array.isArray(parsed.positionAlerts)
       ? parsed.positionAlerts
       : [],
