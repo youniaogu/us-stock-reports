@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>美股每日投研归档</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <title>犀牛哥美股视频解析 · 历史归档</title>
   <style>
   :root {
     --bg: #0b1020;
@@ -35,7 +36,7 @@
   }
   .topbar h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
   .topbar-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-  .nav-links { display: flex; gap: 12px; font-size: 13px; }
+  .nav-links { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
   .stats-bar {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 12px; margin-bottom: 22px;
@@ -86,9 +87,10 @@
   .badge-bearish { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
   .badge-cautious { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
   .badge-neutral { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
-  .badge-risk-high { background: rgba(239,68,68,0.18); color: #f87171; }
-  .badge-risk-medium { background: rgba(245,158,11,0.18); color: #fbbf24; }
-  .badge-risk-low { background: rgba(34,197,94,0.18); color: #4ade80; }
+  .badge-private { background: rgba(168,85,247,0.18); color: #c084fc; border: 1px solid rgba(168,85,247,0.4); }
+  .badge-risk-high { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .badge-risk-medium { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .badge-risk-low { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
   .pill {
     display: inline-block; padding: 2px 8px; border-radius: 6px;
     background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
@@ -98,7 +100,36 @@
     border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; padding: 14px 16px;
   }
   .risk-box .section-label { color: #fbbf24; }
-  .ibkr-card { border-color: rgba(96,165,250,0.45); }
+  .private-banner {
+    background: rgba(168,85,247,0.1);
+    border: 1px solid rgba(168,85,247,0.35);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;
+    font-size: 13px; color: #d8b4fe;
+  }
+  .pre-block {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px; white-space: pre-wrap; margin: 0; color: var(--text);
+  }
+  .hub-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+  .hub-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .hub-card h2 { margin: 0; font-size: 20px; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+  .btn {
+    display: inline-block; padding: 8px 14px; border-radius: 8px;
+    background: var(--accent); color: #081020; font-weight: 600; font-size: 13px;
+  }
+  .btn:hover { text-decoration: none; opacity: 0.92; }
+  .btn-secondary {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  }
   .empty-state { text-align: center; padding: 40px 20px; }
   .muted { color: var(--muted); }
   .footer {
@@ -116,27 +147,28 @@
   <div class="container">
     <header class="topbar">
       <div>
-        <h1>美股每日投研历史归档</h1>
-        <div class="topbar-meta"><span>共 1 份报告</span></div>
+        <h1>犀牛哥美股视频解析 · 历史归档</h1>
+        <div class="topbar-meta"><span>共 1 期公开研报</span></div>
       </div>
       <nav class="nav-links">
         <a href="./latest.html">查看最新报告</a>
+        <a href="./latest.png" target="_blank" rel="noopener">最新长图</a>
       </nav>
     </header>
     <section class="card">
       <table class="archive-table">
               <thead>
-                <tr><th>日期</th><th>当日公开视频数</th><th>生成时间</th><th>报告</th></tr>
+                <tr><th>日期</th><th>当日公开视频数</th><th>生成时间</th><th>公开报告（可发微信）</th></tr>
               </thead>
               <tbody>
                 <tr>
                       <td>2026-12-15</td>
                       <td>1</td>
-                      <td class="muted">2026/12/15 14:36:15</td>
+                      <td class="muted">2026/12/15 14:40:39</td>
                       <td>
-                        <a href="./2026-12-15.html">打开研报 →</a>
+                        <a href="./2026-12-15.html">打开网页 →</a>
                         &nbsp;·&nbsp;
-                        <a href="./2026-12-15.png" target="_blank" rel="noopener">长图</a>
+                        <a href="./2026-12-15.png" target="_blank" rel="noopener">查看长图</a>
                       </td>
                     </tr>
               </tbody>
