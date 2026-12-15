@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美股每日投研总结 · 2026-12-15</title>
+  <style>
+  :root {
+    --bg: #0b1020;
+    --surface: #12192e;
+    --surface-2: #18223d;
+    --border: #253358;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #60a5fa;
+    --bull: #22c55e;
+    --bear: #ef4444;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px;
+  }
+  .topbar h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+  .topbar-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .nav-links { display: flex; gap: 12px; font-size: 13px; }
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 22px;
+  }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; margin-bottom: 20px;
+  }
+  .video-header h2 { margin: 8px 0 12px; font-size: 20px; line-height: 1.4; }
+  .video-kicker { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+  .section-label {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--accent); margin-bottom: 10px;
+  }
+  .summary-box {
+    background: var(--surface-2); border-left: 3px solid var(--accent);
+    padding: 14px 16px; border-radius: 8px; margin-bottom: 18px;
+  }
+  .summary-box p { margin: 0; }
+  .subsection { margin-top: 18px; }
+  .clean-list { margin: 0; padding-left: 20px; }
+  .clean-list li { margin-bottom: 6px; }
+  .ticker-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .ticker-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .ticker-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ticker-symbol { font-size: 16px; font-weight: 700; color: #fff; }
+  .ticker-name { font-size: 13px; color: var(--muted); margin-left: 6px; }
+  .ticker-thesis { margin: 0 0 10px; font-size: 14px; }
+  .ticker-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { color: var(--text); font-weight: 600; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge-bullish { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+  .badge-bearish { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .badge-cautious { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .badge-neutral { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
+  .badge-risk-high { background: rgba(239,68,68,0.18); color: #f87171; }
+  .badge-risk-medium { background: rgba(245,158,11,0.18); color: #fbbf24; }
+  .badge-risk-low { background: rgba(34,197,94,0.18); color: #4ade80; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .risk-box {
+    margin-top: 18px; background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; padding: 14px 16px;
+  }
+  .risk-box .section-label { color: #fbbf24; }
+  .ibkr-card { border-color: rgba(96,165,250,0.45); }
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .muted { color: var(--muted); }
+  .footer {
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); text-align: center;
+  }
+  .archive-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .archive-table th, .archive-table td {
+    text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
+  }
+  .archive-table th { color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>美股每日投研总结 · 2026-12-15</h1>
+        <div class="topbar-meta">
+          <span>频道：<a href="https://www.youtube.com/@RhinoFinance" target="_blank" rel="noopener">视野环球财经</a></span>
+          <span>生成时间：2026/12/15 13:08:43</span>
+          <span>模型：deepseek/deepseek-chat-v3-0324（转写：ggml-large-v3-turbo-q5_0.bin）</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="./latest.html">最新报告</a>
+        <a href="./index.html">历史归档</a>
+      </nav>
+    </header>
+
+    <section class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-label">当日公开视频</div>
+        <div class="stat-value">1</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">已过滤会员节目</div>
+        <div class="stat-value">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">提及标的数</div>
+        <div class="stat-value">4</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">IBKR 持仓联动</div>
+        <div class="stat-value">未启用</div>
+      </div>
+    </section>
+
+    
+    <section class="card video-card">
+      <div class="video-header">
+        <div>
+          <div class="video-kicker">
+            <span class="badge badge-cautious">谨慎 Cautious</span>
+            <span class="pill">本地 Whisper 语音转写 + DeepSeek</span>
+            <span class="muted">发布日期：2026-12-15</span>
+          </div>
+          <h2><a href="https://www.youtube.com/watch?v=g8iNsD4YBGc" target="_blank" rel="noopener">美股 买盘稀缺！多等几天！NVDA、AMD、MSFT、META！ORCL财报！</a></h2>
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="section-label">大盘与主线定调</div>
+        <p>美股市场整体呈现普跌状态，半导体板块尤其承压，市场流动性不足导致买盘稀缺，持续阴跌。标普500指数关键观察点为6800点，若跌破可能进一步下探至6400-6500点。圣诞行情通常在12月15日后启动预热，市场期待期权结算后能转向震荡稳定。</p>
+      </div>
+
+      <div class="subsection">
+              <div class="section-label">核心结论</div>
+              <ul class="clean-list takeaways">
+                <li>关注标普500指数6800点关键支撑位，跌破可能引发进一步下跌</li><li>半导体板块受政策风险影响，需谨慎对待</li><li>甲骨文云业务增长强劲，但传统业务萎缩，需关注其自由现金流改善情况</li>
+              </ul>
+            </div>
+
+      <div class="subsection">
+              <div class="section-label">宏观与资金面要点</div>
+              <ul class="clean-list">
+                <li>市场流动性缺失，买盘不足导致持续阴跌</li><li>圣诞行情预热通常在12月15日后启动</li><li>标普500指数处于负伽马区间，市场反馈循环负面</li>
+              </ul>
+            </div>
+
+      <div class="subsection">
+              <div class="section-label">重点标的拆解（4）</div>
+              <div class="ticker-grid">
+                
+    <div class="ticker-card">
+      <div class="ticker-header">
+        <div class="ticker-title">
+          <span class="ticker-symbol">NVDA</span>
+          <span class="ticker-name">英伟达</span>
+        </div>
+        <span class="badge badge-cautious">谨慎 Cautious</span>
+      </div>
+      <p class="ticker-thesis">英伟达面临人工智能芯片出口限制的风险，市场对其半导体业务持谨慎态度。</p>
+      <div class="ticker-meta">
+        <div><span class="meta-label">关键点位：</span>123美元上下8美元波动，强压力位未明确提及</div>
+        <div><span class="meta-label">催化因素：</span>与Nscale就财务担保进行磋商，可能帮助其获得贷款并继续建设数据中心</div>
+        <div><span class="meta-label">观察思路：</span>等待市场稳定，观察123美元附近的波动情况</div>
+      </div>
+    </div>
+  
+    <div class="ticker-card">
+      <div class="ticker-header">
+        <div class="ticker-title">
+          <span class="ticker-symbol">MSFT</span>
+          <span class="ticker-name">微软</span>
+        </div>
+        <span class="badge badge-neutral">中性 Neutral</span>
+      </div>
+      <p class="ticker-thesis">微软股价继续下挫，市场担心AI发展可能导致传统网络系统漏洞增加。</p>
+      <div class="ticker-meta">
+        <div><span class="meta-label">关键点位：</span>未明确提及</div>
+        <div><span class="meta-label">催化因素：</span>未明确提及</div>
+        <div><span class="meta-label">观察思路：</span>市场普跌状态下暂时观望</div>
+      </div>
+    </div>
+  
+    <div class="ticker-card">
+      <div class="ticker-header">
+        <div class="ticker-title">
+          <span class="ticker-symbol">META</span>
+          <span class="ticker-name">Meta</span>
+        </div>
+        <span class="badge badge-neutral">中性 Neutral</span>
+      </div>
+      <p class="ticker-thesis">Meta股价跌破680美元，但下方筹码稳固，大下行风险目前看不到。</p>
+      <div class="ticker-meta">
+        <div><span class="meta-label">关键点位：</span>跌破640美元将重新回到震荡区间</div>
+        <div><span class="meta-label">催化因素：</span>未明确提及</div>
+        <div><span class="meta-label">观察思路：</span>长线持有者耐心等待</div>
+      </div>
+    </div>
+  
+    <div class="ticker-card">
+      <div class="ticker-header">
+        <div class="ticker-title">
+          <span class="ticker-symbol">ORCL</span>
+          <span class="ticker-name">甲骨文</span>
+        </div>
+        <span class="badge badge-cautious">谨慎 Cautious</span>
+      </div>
+      <p class="ticker-thesis">甲骨文云业务增长强劲，但传统业务萎缩，自由现金流为负，市场担心其资产负债表风险。</p>
+      <div class="ticker-meta">
+        <div><span class="meta-label">关键点位：</span>156美元以上才能重启势头</div>
+        <div><span class="meta-label">催化因素：</span>财报显示云基础设施收入首次达到100亿，营业利润率高于预期</div>
+        <div><span class="meta-label">观察思路：</span>需等待基本面改善，技术面承压</div>
+      </div>
+    </div>
+  
+              </div>
+            </div>
+
+      <div class="risk-box">
+              <div class="section-label">风险提示</div>
+              <ul class="clean-list">
+                <li>半导体板块面临政策风险，英伟达芯片出口可能受限</li><li>甲骨文自由现金流为负，市场担心其资产负债表风险</li><li>标普500指数若跌破6800点，可能进一步下探至6400-6500点</li>
+              </ul>
+            </div>
+    </section>
+  
+    
+    
+      <section class="card ibkr-muted">
+        <div class="section-label">IBKR 持仓联动建议</div>
+        <p class="muted">
+          状态：IBKR MCP（未配置）
+          （在 .env 配置 IBKR_MCP_COMMAND 后，此处将自动结合你的 IBKR 持仓输出交叉风控与操作建议）
+        </p>
+      </section>
+    
+
+    <footer class="footer">
+      US Stock Specialist Agent · 仅供个人研究与信息整理，不构成任何投资建议。
+    </footer>
+  </div>
+</body>
+</html>

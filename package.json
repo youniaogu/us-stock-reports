@@ -1,0 +1,30 @@
+{
+  "name": "us-stock-agent",
+  "version": "0.1.0",
+  "description": "Personal US stock specialist agent: daily YouTube analysis (@RhinoFinance), OpenRouter reasoning, IBKR MCP portfolio cross-check, and local HTML reports.",
+  "type": "module",
+  "scripts": {
+    "setup": "tsx src/setup.ts",
+    "dev": "tsx src/index.ts",
+    "start": "tsx src/index.ts",
+    "rerun": "tsx src/index.ts --force --open",
+    "publish": "tsx src/publish/githubPages.ts",
+    "export-image": "tsx src/report/imageExporter.ts",
+    "dry-run": "tsx src/index.ts --dry-run",
+    "schedule:install": "tsx src/schedule.ts install",
+    "schedule:uninstall": "tsx src/schedule.ts uninstall",
+    "schedule:status": "tsx src/schedule.ts status",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "dotenv": "^17.2.3",
+    "playwright-core": "^1.66.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

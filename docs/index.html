@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美股每日投研归档</title>
+  <style>
+  :root {
+    --bg: #0b1020;
+    --surface: #12192e;
+    --surface-2: #18223d;
+    --border: #253358;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #60a5fa;
+    --bull: #22c55e;
+    --bear: #ef4444;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px;
+  }
+  .topbar h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+  .topbar-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .nav-links { display: flex; gap: 12px; font-size: 13px; }
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 22px;
+  }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; margin-bottom: 20px;
+  }
+  .video-header h2 { margin: 8px 0 12px; font-size: 20px; line-height: 1.4; }
+  .video-kicker { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+  .section-label {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--accent); margin-bottom: 10px;
+  }
+  .summary-box {
+    background: var(--surface-2); border-left: 3px solid var(--accent);
+    padding: 14px 16px; border-radius: 8px; margin-bottom: 18px;
+  }
+  .summary-box p { margin: 0; }
+  .subsection { margin-top: 18px; }
+  .clean-list { margin: 0; padding-left: 20px; }
+  .clean-list li { margin-bottom: 6px; }
+  .ticker-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .ticker-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .ticker-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ticker-symbol { font-size: 16px; font-weight: 700; color: #fff; }
+  .ticker-name { font-size: 13px; color: var(--muted); margin-left: 6px; }
+  .ticker-thesis { margin: 0 0 10px; font-size: 14px; }
+  .ticker-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { color: var(--text); font-weight: 600; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge-bullish { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+  .badge-bearish { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .badge-cautious { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .badge-neutral { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
+  .badge-risk-high { background: rgba(239,68,68,0.18); color: #f87171; }
+  .badge-risk-medium { background: rgba(245,158,11,0.18); color: #fbbf24; }
+  .badge-risk-low { background: rgba(34,197,94,0.18); color: #4ade80; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .risk-box {
+    margin-top: 18px; background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; padding: 14px 16px;
+  }
+  .risk-box .section-label { color: #fbbf24; }
+  .ibkr-card { border-color: rgba(96,165,250,0.45); }
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .muted { color: var(--muted); }
+  .footer {
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); text-align: center;
+  }
+  .archive-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .archive-table th, .archive-table td {
+    text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
+  }
+  .archive-table th { color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>美股每日投研历史归档</h1>
+        <div class="topbar-meta"><span>共 1 份报告</span></div>
+      </div>
+      <nav class="nav-links">
+        <a href="./latest.html">查看最新报告</a>
+      </nav>
+    </header>
+    <section class="card">
+      <table class="archive-table">
+              <thead>
+                <tr><th>日期</th><th>当日公开视频数</th><th>生成时间</th><th>报告</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                      <td>2026-12-15</td>
+                      <td>1</td>
+                      <td class="muted">2026/12/15 13:08:43</td>
+                      <td><a href="./2026-12-15.html">打开研报 →</a></td>
+                    </tr>
+              </tbody>
+            </table>
+    </section>
+  </div>
+</body>
+</html>
