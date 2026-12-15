@@ -56,6 +56,24 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function fetchTextWithRetry(url: string, retries = 3): Promise<string> {
+  let lastErr: unknown;
+  for (let i = 1; i <= retries; i++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": "us-stock-agent/0.1" },
+      });
+      return await res.text();
+    } catch (err) {
+      lastErr = err;
+      if (i < retries) {
+        await sleep(1500 * i);
+      }
+    }
+  }
+  throw lastErr;
+}
+
 function parseFlexStatementXml(xml: string, maskAmounts: boolean): {
   summaryText: string;
   positionsText: string;
@@ -223,10 +241,7 @@ export async function fetchIbkrPortfolioViaFlex(
   try {
     console.log("[ibkr-flex] Requesting Flex statement from IBKR...");
     const reqUrl = `${FLEX_SEND_REQUEST_URL}?t=${encodeURIComponent(config.ibkrFlexToken)}&q=${encodeURIComponent(config.ibkrFlexQueryId)}&v=3`;
-    const reqRes = await fetch(reqUrl, {
-      headers: { "User-Agent": "us-stock-agent/0.1" },
-    });
-    const reqXml = await reqRes.text();
+    const reqXml = await fetchTextWithRetry(reqUrl, 3);
 
     const status = parseXmlTag(reqXml, "Status");
     if (status !== "Success") {
@@ -250,10 +265,7 @@ export async function fetchIbkrPortfolioViaFlex(
 
     for (let attempt = 1; attempt <= 6; attempt++) {
       await sleep(attempt === 1 ? 1500 : 3000);
-      const getRes = await fetch(getUrl, {
-        headers: { "User-Agent": "us-stock-agent/0.1" },
-      });
-      const body = await getRes.text();
+      const body = await fetchTextWithRetry(getUrl, 3);
 
       if (body.includes("<FlexQueryResponse")) {
         statementXml = body;
