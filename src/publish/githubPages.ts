@@ -129,12 +129,7 @@ if (
 ) {
   import("../config.js").then(({ loadConfig }) => {
     const config = loadConfig();
-    const publicDir = path.join(config.dataDir, "public-reports");
-    const sourceDir =
-      fs.existsSync(publicDir) &&
-      fs.readdirSync(publicDir).some((f) => f.endsWith(".html"))
-        ? publicDir
-        : config.reportsDir;
+    const sourceDir = path.join(config.reportsDir, "public");
 
     const result = publishReportsToGitHubPages({ config, sourceDir });
     if (result.published) {

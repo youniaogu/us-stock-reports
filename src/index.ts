@@ -66,27 +66,41 @@ async function main(): Promise<void> {
     if (!flags.dryRun && !flags.force) {
       const existing = db.getDailyReport(targetDate);
       if (existing && existing.videoCount > 0) {
-        const existingHtmlPath = path.join(config.reportsDir, existing.htmlFilename);
-        if (fs.existsSync(existingHtmlPath)) {
+        const publicHtmlPath = path.join(
+          config.reportsDir,
+          "public",
+          existing.htmlFilename
+        );
+        const privateHtmlPath = path.join(
+          config.reportsDir,
+          "private",
+          `${targetDate}-ibkr.html`
+        );
+        const hubPath = path.join(config.reportsDir, "index.html");
+        if (fs.existsSync(publicHtmlPath)) {
           console.log(
-            `[cache] ${targetDate} 的研报已于 ${new Date(existing.generatedAt).toLocaleString("zh-CN", { timeZone: config.timezone })} 生成（包含 ${existing.videoCount} 条视频），跳过重复执行。`
+            `[cache] ${targetDate} 的两份研报已于 ${new Date(existing.generatedAt).toLocaleString("zh-CN", { timeZone: config.timezone })} 生成（包含 ${existing.videoCount} 条视频），跳过重复执行。`
           );
-          console.log(`[report] 已有报告路径: ${existingHtmlPath}`);
-          const existingPngPath = existingHtmlPath.replace(/\.html$/i, ".png");
-          if (fs.existsSync(existingPngPath)) {
-            console.log(`[image] 已有长图路径: ${existingPngPath}`);
+          console.log(`[hub]    本地工作台入口: ${hubPath}`);
+          console.log(`[public] 报告1（公开解析）: ${publicHtmlPath}`);
+          if (fs.existsSync(privateHtmlPath)) {
+            console.log(`[private]报告2（IBKR建议）: ${privateHtmlPath}`);
+          }
+          const publicPngPath = publicHtmlPath.replace(/\.html$/i, ".png");
+          if (fs.existsSync(publicPngPath)) {
+            console.log(`[image]  公开长图（可发微信）: ${publicPngPath}`);
           }
           if (config.githubPagesEnabled) {
             console.log(
-              `[share] 微信网页链接: ${config.githubPagesBaseUrl}/${existing.htmlFilename}`
+              `[share]  外网公开网页: ${config.githubPagesBaseUrl}/${existing.htmlFilename}`
             );
             console.log(
-              `[share] 微信长图链接: ${config.githubPagesBaseUrl}/${existing.htmlFilename.replace(/\.html$/i, ".png")}`
+              `[share]  外网公开长图: ${config.githubPagesBaseUrl}/${existing.htmlFilename.replace(/\.html$/i, ".png")}`
             );
           }
           console.log(`[tip] 如对结果不满意，可运行 npm run rerun 强制重新生成。`);
           if (flags.openBrowser) {
-            execFile("open", [existingHtmlPath]);
+            execFile("open", [fs.existsSync(hubPath) ? hubPath : publicHtmlPath]);
           }
           return;
         }
@@ -180,38 +194,36 @@ async function main(): Promise<void> {
     }
 
     const archivedRows = db.listArchivedReports(30);
-    const publicReportsDir = path.join(config.dataDir, "public-reports");
     const files = writeReportFiles({
       reportsDir: config.reportsDir,
-      publicReportsDir: flags.dryRun ? undefined : publicReportsDir,
       report,
       archivedRows,
+      githubPagesBaseUrl: config.githubPagesEnabled
+        ? config.githubPagesBaseUrl
+        : undefined,
     });
 
-    console.log(`[report] Generated HTML report: ${files.datedPath}`);
-    console.log(`[report] Latest report symlink/copy: ${files.latestPath}`);
-    console.log(`[report] Archive index: ${files.indexPath}`);
+    console.log(`[hub]    本地工作台入口  : ${files.hubPath}`);
+    console.log(`[public] 报告1（公开解析）: ${files.publicDatedPath}`);
+    console.log(`[private]报告2（IBKR建议）: ${files.privateDatedPath}`);
 
     if (!flags.dryRun) {
       try {
-        const datedPngPath = path.join(config.reportsDir, `${targetDate}.png`);
-        const latestPngPath = path.join(config.reportsDir, "latest.png");
-        const img = await exportHtmlToPng({
-          htmlPath: files.datedPath,
-          outputPath: datedPngPath,
-          latestOutputPath: latestPngPath,
+        // Export Report 1 (Public WeChat-safe PNG)
+        const publicPng = await exportHtmlToPng({
+          htmlPath: files.publicDatedPath,
+          outputPath: path.join(files.publicDir, `${targetDate}.png`),
+          latestOutputPath: path.join(files.publicDir, "latest.png"),
         });
-        console.log(`[image] Generated Retina PNG: ${img.outputPath}`);
+        console.log(`[image]  报告1公开长图   : ${publicPng.outputPath}`);
 
-        // Also export public-safe PNG (without private IBKR section) for GitHub Pages
-        const publicDatedHtml = path.join(publicReportsDir, `${targetDate}.html`);
-        if (fs.existsSync(publicDatedHtml)) {
-          await exportHtmlToPng({
-            htmlPath: publicDatedHtml,
-            outputPath: path.join(publicReportsDir, `${targetDate}.png`),
-            latestOutputPath: path.join(publicReportsDir, "latest.png"),
-          });
-        }
+        // Export Report 2 (Private local IBKR advice PNG)
+        const privatePng = await exportHtmlToPng({
+          htmlPath: files.privateDatedPath,
+          outputPath: path.join(files.privateDir, `${targetDate}-ibkr.png`),
+          latestOutputPath: path.join(files.privateDir, "latest-ibkr.png"),
+        });
+        console.log(`[image]  报告2私密长图   : ${privatePng.outputPath}`);
       } catch (err) {
         console.warn(
           `[image] 导出 PNG 图片失败（不影响 HTML 报告）: ${err instanceof Error ? err.message : String(err)}`
@@ -221,13 +233,14 @@ async function main(): Promise<void> {
 
     if (!flags.dryRun && !flags.noPublish && config.githubPagesEnabled) {
       try {
+        // ONLY publish reports/public/ (never reports/private/)
         const pub = publishReportsToGitHubPages({
           config,
-          sourceDir: publicReportsDir,
+          sourceDir: files.publicDir,
           targetDate,
         });
         if (pub.published) {
-          console.log(`[share] 已发布到外网（可直接发微信分享）：`);
+          console.log(`[share] 已发布「报告1：公开解析」到外网（可直接发微信分享）：`);
           if (pub.datedUrl) console.log(`[share] 当日网页: ${pub.datedUrl}`);
           if (pub.datedImageUrl) console.log(`[share] 当日长图: ${pub.datedImageUrl}`);
           console.log(`[share] 最新网页: ${pub.latestUrl}`);
@@ -242,7 +255,7 @@ async function main(): Promise<void> {
     }
 
     if (flags.openBrowser) {
-      execFile("open", [files.latestPath]);
+      execFile("open", [files.hubPath]);
     }
   } finally {
     db.close();

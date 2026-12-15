@@ -30,6 +30,144 @@ function sentimentLabel(s: Sentiment): { text: string; cls: string } {
   }
 }
 
+const SHARED_STYLES = `
+  :root {
+    --bg: #0b1020;
+    --surface: #12192e;
+    --surface-2: #18223d;
+    --border: #253358;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #60a5fa;
+    --bull: #22c55e;
+    --bear: #ef4444;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px;
+  }
+  .topbar h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+  .topbar-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .nav-links { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 22px;
+  }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; margin-bottom: 20px;
+  }
+  .video-header h2 { margin: 8px 0 12px; font-size: 20px; line-height: 1.4; }
+  .video-kicker { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+  .section-label {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--accent); margin-bottom: 10px;
+  }
+  .summary-box {
+    background: var(--surface-2); border-left: 3px solid var(--accent);
+    padding: 14px 16px; border-radius: 8px; margin-bottom: 18px;
+  }
+  .summary-box p { margin: 0; }
+  .subsection { margin-top: 18px; }
+  .clean-list { margin: 0; padding-left: 20px; }
+  .clean-list li { margin-bottom: 6px; }
+  .ticker-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .ticker-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .ticker-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ticker-symbol { font-size: 16px; font-weight: 700; color: #fff; }
+  .ticker-name { font-size: 13px; color: var(--muted); margin-left: 6px; }
+  .ticker-thesis { margin: 0 0 10px; font-size: 14px; }
+  .ticker-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { color: var(--text); font-weight: 600; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge-bullish { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+  .badge-bearish { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .badge-cautious { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .badge-neutral { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
+  .badge-private { background: rgba(168,85,247,0.18); color: #c084fc; border: 1px solid rgba(168,85,247,0.4); }
+  .badge-risk-high { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .badge-risk-medium { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .badge-risk-low { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .risk-box {
+    margin-top: 18px; background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; padding: 14px 16px;
+  }
+  .risk-box .section-label { color: #fbbf24; }
+  .private-banner {
+    background: rgba(168,85,247,0.1);
+    border: 1px solid rgba(168,85,247,0.35);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;
+    font-size: 13px; color: #d8b4fe;
+  }
+  .pre-block {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px; white-space: pre-wrap; margin: 0; color: var(--text);
+  }
+  .hub-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+  .hub-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .hub-card h2 { margin: 0; font-size: 20px; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+  .btn {
+    display: inline-block; padding: 8px 14px; border-radius: 8px;
+    background: var(--accent); color: #081020; font-weight: 600; font-size: 13px;
+  }
+  .btn:hover { text-decoration: none; opacity: 0.92; }
+  .btn-secondary {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  }
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .muted { color: var(--muted); }
+  .footer {
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); text-align: center;
+  }
+  .archive-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .archive-table th, .archive-table td {
+    text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
+  }
+  .archive-table th { color: var(--muted); font-weight: 600; }
+`;
+
 function renderTickerCard(tv: TickerView): string {
   const badge = sentimentLabel(tv.sentiment);
   return `
@@ -45,7 +183,7 @@ function renderTickerCard(tv: TickerView): string {
       <div class="ticker-meta">
         ${tv.keyLevels ? `<div><span class="meta-label">关键点位：</span>${escapeHtml(tv.keyLevels)}</div>` : ""}
         ${tv.catalysts ? `<div><span class="meta-label">催化因素：</span>${escapeHtml(tv.catalysts)}</div>` : ""}
-        ${tv.actionIdea ? `<div><span class="meta-label">观察思路：</span>${escapeHtml(tv.actionIdea)}</div>` : ""}
+        ${tv.actionIdea ? `<div><span class="meta-label">视频指引：</span>${escapeHtml(tv.actionIdea)}</div>` : ""}
       </div>
     </div>
   `;
@@ -81,7 +219,7 @@ function renderVideoSection(analysis: VideoAnalysis): string {
       ${
         analysis.keyTakeaways.length > 0
           ? `<div class="subsection">
-              <div class="section-label">核心结论</div>
+              <div class="section-label">犀牛哥核心指引与结论</div>
               <ul class="clean-list takeaways">
                 ${analysis.keyTakeaways.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
               </ul>
@@ -159,181 +297,17 @@ function renderHistorySection(report: DailyReport): string {
   `;
 }
 
-function renderIbkrSection(report: DailyReport): string {
-  const { ibkrSnapshot, portfolioAdvice } = report;
-
-  if (!ibkrSnapshot.connected) {
-    return `
-      <section class="card ibkr-muted">
-        <div class="section-label">IBKR 持仓联动建议</div>
-        <p class="muted">
-          状态：${escapeHtml(ibkrSnapshot.sourceLabel)}
-          ${ibkrSnapshot.error ? ` — ${escapeHtml(ibkrSnapshot.error)}` : "（运行 npm run setup:ibkr 配置只读 Flex Token 后，此处将自动结合你的 IBKR 持仓输出交叉风控与操作建议）"}
-        </p>
-      </section>
-    `;
-  }
-
-  return `
-    <section class="card ibkr-card">
-      <div class="section-label">IBKR 持仓联动建议（只读分析）</div>
-      ${
-        portfolioAdvice
-          ? `
-            <p class="summary-text">${escapeHtml(portfolioAdvice.overview)}</p>
-            ${
-              portfolioAdvice.positionAlerts.length > 0
-                ? `<div class="ticker-grid">
-                    ${portfolioAdvice.positionAlerts
-                      .map(
-                        (a) => `
-                        <div class="ticker-card">
-                          <div class="ticker-header">
-                            <span class="ticker-symbol">${escapeHtml(a.ticker)}</span>
-                            <span class="badge badge-risk-${escapeHtml(a.riskLevel)}">风险：${escapeHtml(a.riskLevel.toUpperCase())}</span>
-                          </div>
-                          <p class="ticker-thesis">${escapeHtml(a.relevance)}</p>
-                          <div class="ticker-meta"><span class="meta-label">建议：</span>${escapeHtml(a.suggestion)}</div>
-                        </div>`
-                      )
-                      .join("")}
-                  </div>`
-                : ""
-            }
-            ${
-              portfolioAdvice.generalSuggestions.length > 0
-                ? `<ul class="clean-list" style="margin-top:12px;">
-                    ${portfolioAdvice.generalSuggestions.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
-                  </ul>`
-                : ""
-            }
-          `
-          : `<p class="muted">已连接 IBKR MCP，但今日无公开新视频可进行交叉比对。</p>`
-      }
-    </section>
-  `;
-}
-
-const SHARED_STYLES = `
-  :root {
-    --bg: #0b1020;
-    --surface: #12192e;
-    --surface-2: #18223d;
-    --border: #253358;
-    --text: #e6edf7;
-    --muted: #93a4c3;
-    --accent: #60a5fa;
-    --bull: #22c55e;
-    --bear: #ef4444;
-    --warn: #f59e0b;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.65;
-  }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
-  .topbar {
-    display: flex; justify-content: space-between; align-items: flex-end;
-    gap: 16px; flex-wrap: wrap;
-    border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px;
-  }
-  .topbar h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
-  .topbar-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-  .nav-links { display: flex; gap: 12px; font-size: 13px; }
-  .stats-bar {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px; margin-bottom: 22px;
-  }
-  .stat-box {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px 16px;
-  }
-  .stat-label { font-size: 12px; color: var(--muted); }
-  .stat-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 22px; margin-bottom: 20px;
-  }
-  .video-header h2 { margin: 8px 0 12px; font-size: 20px; line-height: 1.4; }
-  .video-kicker { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }
-  .section-label {
-    font-size: 12px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.06em; color: var(--accent); margin-bottom: 10px;
-  }
-  .summary-box {
-    background: var(--surface-2); border-left: 3px solid var(--accent);
-    padding: 14px 16px; border-radius: 8px; margin-bottom: 18px;
-  }
-  .summary-box p { margin: 0; }
-  .subsection { margin-top: 18px; }
-  .clean-list { margin: 0; padding-left: 20px; }
-  .clean-list li { margin-bottom: 6px; }
-  .ticker-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 14px;
-  }
-  .ticker-card {
-    background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px 16px;
-  }
-  .ticker-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .ticker-symbol { font-size: 16px; font-weight: 700; color: #fff; }
-  .ticker-name { font-size: 13px; color: var(--muted); margin-left: 6px; }
-  .ticker-thesis { margin: 0 0 10px; font-size: 14px; }
-  .ticker-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-  .meta-label { color: var(--text); font-weight: 600; }
-  .badge {
-    display: inline-block; padding: 2px 9px; border-radius: 999px;
-    font-size: 12px; font-weight: 600;
-  }
-  .badge-bullish { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
-  .badge-bearish { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
-  .badge-cautious { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
-  .badge-neutral { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
-  .badge-risk-high { background: rgba(239,68,68,0.18); color: #f87171; }
-  .badge-risk-medium { background: rgba(245,158,11,0.18); color: #fbbf24; }
-  .badge-risk-low { background: rgba(34,197,94,0.18); color: #4ade80; }
-  .pill {
-    display: inline-block; padding: 2px 8px; border-radius: 6px;
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
-  }
-  .risk-box {
-    margin-top: 18px; background: rgba(245,158,11,0.08);
-    border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; padding: 14px 16px;
-  }
-  .risk-box .section-label { color: #fbbf24; }
-  .ibkr-card { border-color: rgba(96,165,250,0.45); }
-  .empty-state { text-align: center; padding: 40px 20px; }
-  .muted { color: var(--muted); }
-  .footer {
-    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
-    font-size: 12px; color: var(--muted); text-align: center;
-  }
-  .archive-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .archive-table th, .archive-table td {
-    text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
-  }
-  .archive-table th { color: var(--muted); font-weight: 600; }
-`;
-
-export function renderDailyReportHtml(
-  report: DailyReport,
-  options?: { publicSafe?: boolean }
-): string {
-  const publicSafe = Boolean(options?.publicSafe);
+/**
+ * Report 1: Public Video Analysis Report (NO private IBKR data — safe for WeChat & GitHub Pages)
+ */
+export function renderPublicReportHtml(report: DailyReport): string {
   const totalTickers = new Set(
     report.analyses.flatMap((a) => a.tickers.map((t) => t.ticker))
   ).size;
 
   const ogDescription =
     report.analyses[0]?.marketSummary?.slice(0, 140) ||
-    `${report.date} ${report.channelName} 美股每日投研总结`;
+    `${report.date} ${report.channelName} 美股视频公开解析`;
 
   const mainBody =
     report.analyses.length > 0
@@ -355,26 +329,26 @@ export function renderDailyReportHtml(
   <meta name="robots" content="noindex,nofollow" />
   <meta name="description" content="${escapeHtml(ogDescription)}" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="美股每日投研总结 · ${escapeHtml(report.date)}" />
+  <meta property="og:title" content="犀牛哥美股视频解析 · ${escapeHtml(report.date)}" />
   <meta property="og:description" content="${escapeHtml(ogDescription)}" />
-  <title>美股每日投研总结 · ${escapeHtml(report.date)}</title>
+  <title>犀牛哥美股视频解析 · ${escapeHtml(report.date)}</title>
   <style>${SHARED_STYLES}</style>
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div>
-        <h1>美股每日投研总结 · ${escapeHtml(report.date)}</h1>
+        <h1>犀牛哥美股视频解析 · ${escapeHtml(report.date)}</h1>
         <div class="topbar-meta">
           <span>频道：<a href="${escapeHtml(report.channelUrl)}" target="_blank" rel="noopener">${escapeHtml(report.channelName)}</a></span>
           <span>生成时间：${escapeHtml(new Date(report.generatedAt).toLocaleString("zh-CN", { timeZone: report.timezone }))}</span>
-          <span>模型：${escapeHtml(report.modelInfo.analysisModel)}（转写：${escapeHtml(report.modelInfo.whisperModel)}）</span>
+          <span>模型：${escapeHtml(report.modelInfo.analysisModel)}</span>
         </div>
       </div>
       <nav class="nav-links">
         <a href="./${escapeHtml(report.date)}.png" download="us-stock-report-${escapeHtml(report.date)}.png">下载长图</a>
         <a href="./${escapeHtml(report.date)}.png" target="_blank" rel="noopener">查看长图</a>
-        <a href="./latest.html">最新报告</a>
+        <a href="./latest.html">最新一期</a>
         <a href="./index.html">历史归档</a>
       </nav>
     </header>
@@ -392,46 +366,166 @@ export function renderDailyReportHtml(
         <div class="stat-label">提及标的数</div>
         <div class="stat-value">${totalTickers}</div>
       </div>
-      ${
-        publicSafe
-          ? ""
-          : `<div class="stat-box">
-              <div class="stat-label">IBKR 持仓联动</div>
-              <div class="stat-value">${report.ibkrSnapshot.connected ? "已连接" : "未启用"}</div>
-            </div>`
-      }
     </section>
 
     ${mainBody}
     ${renderHistorySection(report)}
-    ${publicSafe ? "" : renderIbkrSection(report)}
 
     <footer class="footer">
-      US Stock Specialist Agent · 仅供个人研究与信息整理，不构成任何投资建议。
+      US Stock Specialist Agent · 公开视频观点解析，仅供研究参考，不构成任何投资建议。
     </footer>
   </div>
 </body>
 </html>`;
 }
 
-export function renderArchiveIndexHtml(rows: ArchivedReportRow[]): string {
+/**
+ * Report 2: Private IBKR Portfolio Advice Report (STRICTLY LOCAL — NEVER published to GitHub)
+ */
+export function renderPrivateIbkrReportHtml(report: DailyReport): string {
+  const { ibkrSnapshot, portfolioAdvice } = report;
+
+  const videoContextBox =
+    report.analyses.length > 0
+      ? `<section class="card">
+          <div class="section-label">参考视频背景（${escapeHtml(report.date)}）</div>
+          ${report.analyses
+            .map(
+              (a) => `<div style="margin-bottom:10px;">
+                <div><strong><a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.title)}</a></strong></div>
+                <p class="muted" style="margin:4px 0 0;">${escapeHtml(a.marketSummary)}</p>
+              </div>`
+            )
+            .join("")}
+        </section>`
+      : "";
+
+  const adviceBody = !ibkrSnapshot.connected
+    ? `<section class="card empty-state">
+        <h2>IBKR 持仓未连接</h2>
+        <p class="muted">
+          ${escapeHtml(ibkrSnapshot.error || "请运行 npm run setup:ibkr 配置 IBKR Flex 只读 Token 后重新生成。")}
+        </p>
+      </section>`
+    : `
+      <section class="card">
+        <div class="section-label">当前 IBKR 持仓快照（只读 · 金额已脱敏）</div>
+        <pre class="pre-block">${escapeHtml([ibkrSnapshot.rawSummaryText, "", ibkrSnapshot.rawPositionsText].filter(Boolean).join("\n"))}</pre>
+      </section>
+
+      ${
+        portfolioAdvice
+          ? `<section class="card">
+              <div class="section-label">组合整体诊断</div>
+              <div class="summary-box">
+                <p>${escapeHtml(portfolioAdvice.overview)}</p>
+              </div>
+
+              ${
+                portfolioAdvice.positionAlerts.length > 0
+                  ? `<div class="subsection">
+                      <div class="section-label">逐只持仓联动建议（${portfolioAdvice.positionAlerts.length}）</div>
+                      <div class="ticker-grid">
+                        ${portfolioAdvice.positionAlerts
+                          .map(
+                            (a) => `
+                            <div class="ticker-card">
+                              <div class="ticker-header">
+                                <span class="ticker-symbol">${escapeHtml(a.ticker)}</span>
+                                <span class="badge badge-risk-${escapeHtml(a.riskLevel)}">风险：${escapeHtml(a.riskLevel.toUpperCase())}</span>
+                              </div>
+                              <p class="ticker-thesis">${escapeHtml(a.relevance)}</p>
+                              <div class="ticker-meta"><span class="meta-label">操作/风控建议：</span>${escapeHtml(a.suggestion)}</div>
+                            </div>`
+                          )
+                          .join("")}
+                      </div>
+                    </div>`
+                  : ""
+              }
+
+              ${
+                portfolioAdvice.generalSuggestions.length > 0
+                  ? `<div class="subsection">
+                      <div class="section-label">账户层面风控与仓位建议</div>
+                      <ul class="clean-list">
+                        ${portfolioAdvice.generalSuggestions.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+                      </ul>
+                    </div>`
+                  : ""
+              }
+            </section>`
+          : `<section class="card empty-state">
+              <p class="muted">已读取 IBKR 持仓，但今日暂无公开新视频可进行交叉分析。</p>
+            </section>`
+      }
+    `;
+
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>美股每日投研归档</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <title>个人 IBKR 持仓建议 · ${escapeHtml(report.date)}</title>
   <style>${SHARED_STYLES}</style>
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div>
-        <h1>美股每日投研历史归档</h1>
-        <div class="topbar-meta"><span>共 ${rows.length} 份报告</span></div>
+        <div style="margin-bottom:6px;"><span class="badge badge-private">仅本地私密 · 不上传外网</span></div>
+        <h1>个人 IBKR 持仓建议 · ${escapeHtml(report.date)}</h1>
+        <div class="topbar-meta">
+          <span>数据来源：${escapeHtml(ibkrSnapshot.sourceLabel)}</span>
+          <span>生成时间：${escapeHtml(new Date(report.generatedAt).toLocaleString("zh-CN", { timeZone: report.timezone }))}</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">返回本地工作台</a>
+        <a href="../public/${escapeHtml(report.date)}.html">查看当日公开解析</a>
+        <a href="./${escapeHtml(report.date)}-ibkr.png" target="_blank" rel="noopener">查看长图</a>
+      </nav>
+    </header>
+
+    <div class="private-banner">
+      本报告为你的私人持仓复盘（结合 IBKR 只读持仓与犀牛哥当日指引），仅保存在本机 <code>reports/private/</code>，绝不会同步到 GitHub Pages。
+    </div>
+
+    ${adviceBody}
+    ${videoContextBox}
+
+    <footer class="footer">
+      US Stock Specialist Agent · 私人持仓复盘参考，所有交易决策请结合自身风险承受能力独立判断。
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
+/**
+ * Public Archive Index (placed inside reports/public/index.html AND published to GitHub Pages root)
+ */
+export function renderPublicArchiveIndexHtml(rows: ArchivedReportRow[]): string {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>犀牛哥美股视频解析 · 历史归档</title>
+  <style>${SHARED_STYLES}</style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>犀牛哥美股视频解析 · 历史归档</h1>
+        <div class="topbar-meta"><span>共 ${rows.length} 期公开研报</span></div>
       </div>
       <nav class="nav-links">
         <a href="./latest.html">查看最新报告</a>
+        <a href="./latest.png" target="_blank" rel="noopener">最新长图</a>
       </nav>
     </header>
     <section class="card">
@@ -439,7 +533,7 @@ export function renderArchiveIndexHtml(rows: ArchivedReportRow[]): string {
         rows.length > 0
           ? `<table class="archive-table">
               <thead>
-                <tr><th>日期</th><th>当日公开视频数</th><th>生成时间</th><th>报告</th></tr>
+                <tr><th>日期</th><th>当日公开视频数</th><th>生成时间</th><th>公开报告（可发微信）</th></tr>
               </thead>
               <tbody>
                 ${rows
@@ -449,9 +543,9 @@ export function renderArchiveIndexHtml(rows: ArchivedReportRow[]): string {
                       <td>${r.videoCount}</td>
                       <td class="muted">${escapeHtml(new Date(r.generatedAt).toLocaleString("zh-CN"))}</td>
                       <td>
-                        <a href="./${escapeHtml(r.htmlFilename)}">打开研报 →</a>
+                        <a href="./${escapeHtml(r.htmlFilename)}">打开网页 →</a>
                         &nbsp;·&nbsp;
-                        <a href="./${escapeHtml(r.htmlFilename.replace(/\.html$/i, ".png"))}" target="_blank" rel="noopener">长图</a>
+                        <a href="./${escapeHtml(r.htmlFilename.replace(/\.html$/i, ".png"))}" target="_blank" rel="noopener">查看长图</a>
                       </td>
                     </tr>`
                   )
@@ -466,46 +560,168 @@ export function renderArchiveIndexHtml(rows: ArchivedReportRow[]): string {
 </html>`;
 }
 
+/**
+ * Local Personal Dashboard Hub (reports/index.html — unified entry point for Chico locally)
+ */
+export function renderLocalHubHtml(options: {
+  latestDate: string;
+  generatedAt: string;
+  timezone: string;
+  githubPagesBaseUrl?: string;
+  archivedRows: ArchivedReportRow[];
+}): string {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chico 美股投研本地工作台</title>
+  <style>${SHARED_STYLES}</style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>Chico 美股投研本地工作台</h1>
+        <div class="topbar-meta">
+          <span>最新一期：${escapeHtml(options.latestDate)}</span>
+          <span>更新时间：${escapeHtml(new Date(options.generatedAt).toLocaleString("zh-CN", { timeZone: options.timezone }))}</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        ${
+          options.githubPagesBaseUrl
+            ? `<a href="${escapeHtml(options.githubPagesBaseUrl)}/latest.html" target="_blank" rel="noopener">外网公开版 ↗</a>`
+            : ""
+        }
+      </nav>
+    </header>
+
+    <section class="hub-grid">
+      <div class="hub-card">
+        <div><span class="badge badge-bullish">报告 1 · 公开可分享</span></div>
+        <h2>犀牛哥视频公开解析</h2>
+        <p class="muted" style="margin:0;">纯客观梳理犀牛哥当日观点、大盘判断、个股点位与操作指引。不含任何个人持仓，可直接发微信分享。</p>
+        <div class="btn-row">
+          <a class="btn" href="./public/latest.html">打开最新解析</a>
+          <a class="btn btn-secondary" href="./public/latest.png" target="_blank" rel="noopener">查看微信长图</a>
+        </div>
+      </div>
+
+      <div class="hub-card">
+        <div><span class="badge badge-private">报告 2 · 仅本地私密</span></div>
+        <h2>个人 IBKR 持仓建议</h2>
+        <p class="muted" style="margin:0;">结合你的 IBKR 只读持仓（仓位占比/成本/浮盈亏）与今日指引的逐只诊断与风控建议，绝不上传外网。</p>
+        <div class="btn-row">
+          <a class="btn" href="./private/latest-ibkr.html">打开最新持仓建议</a>
+          <a class="btn btn-secondary" href="./private/latest-ibkr.png" target="_blank" rel="noopener">查看持仓长图</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-label">历史研报归档（共 ${options.archivedRows.length} 期）</div>
+      ${
+        options.archivedRows.length > 0
+          ? `<table class="archive-table">
+              <thead>
+                <tr><th>日期</th><th>视频数</th><th>报告 1：公开解析（微信可发）</th><th>报告 2：IBKR 持仓建议（私密）</th></tr>
+              </thead>
+              <tbody>
+                ${options.archivedRows
+                  .map(
+                    (r) => `<tr>
+                      <td><strong>${escapeHtml(r.date)}</strong></td>
+                      <td>${r.videoCount}</td>
+                      <td>
+                        <a href="./public/${escapeHtml(r.date)}.html">网页</a>
+                        &nbsp;·&nbsp;
+                        <a href="./public/${escapeHtml(r.date)}.png" target="_blank" rel="noopener">长图</a>
+                      </td>
+                      <td>
+                        <a href="./private/${escapeHtml(r.date)}-ibkr.html">持仓建议网页</a>
+                        &nbsp;·&nbsp;
+                        <a href="./private/${escapeHtml(r.date)}-ibkr.png" target="_blank" rel="noopener">长图</a>
+                      </td>
+                    </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>`
+          : `<p class="muted">暂无归档记录。</p>`
+      }
+    </section>
+
+    <footer class="footer">
+      US Stock Specialist Agent · 每天中午 12:00 自动更新 · 本地入口：reports/index.html
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
+export interface WrittenReportPaths {
+  hubPath: string;
+  publicDir: string;
+  publicDatedPath: string;
+  publicLatestPath: string;
+  publicIndexPath: string;
+  privateDir: string;
+  privateDatedPath: string;
+  privateLatestPath: string;
+}
+
 export function writeReportFiles(options: {
   reportsDir: string;
-  publicReportsDir?: string;
   report: DailyReport;
   archivedRows: ArchivedReportRow[];
-}): { datedPath: string; latestPath: string; indexPath: string } {
-  fs.mkdirSync(options.reportsDir, { recursive: true });
+  githubPagesBaseUrl?: string;
+}): WrittenReportPaths {
+  const publicDir = path.join(options.reportsDir, "public");
+  const privateDir = path.join(options.reportsDir, "private");
+  fs.mkdirSync(publicDir, { recursive: true });
+  fs.mkdirSync(privateDir, { recursive: true });
 
-  const localHtml = renderDailyReportHtml(options.report, { publicSafe: false });
-  const archiveHtml = renderArchiveIndexHtml(options.archivedRows);
-  const datedFilename = `${options.report.date}.html`;
-  const datedPath = path.join(options.reportsDir, datedFilename);
-  const latestPath = path.join(options.reportsDir, "latest.html");
-  const indexPath = path.join(options.reportsDir, "index.html");
+  const date = options.report.date;
 
-  fs.writeFileSync(datedPath, localHtml, "utf-8");
-  fs.writeFileSync(latestPath, localHtml, "utf-8");
-  fs.writeFileSync(indexPath, archiveHtml, "utf-8");
+  // 1. Report 1: Public video analysis (safe for WeChat & GitHub Pages)
+  const publicHtml = renderPublicReportHtml(options.report);
+  const publicArchiveHtml = renderPublicArchiveIndexHtml(options.archivedRows);
+  const publicDatedPath = path.join(publicDir, `${date}.html`);
+  const publicLatestPath = path.join(publicDir, "latest.html");
+  const publicIndexPath = path.join(publicDir, "index.html");
 
-  if (options.publicReportsDir) {
-    fs.mkdirSync(options.publicReportsDir, { recursive: true });
-    const publicHtml = renderDailyReportHtml(options.report, {
-      publicSafe: true,
-    });
-    fs.writeFileSync(
-      path.join(options.publicReportsDir, datedFilename),
-      publicHtml,
-      "utf-8"
-    );
-    fs.writeFileSync(
-      path.join(options.publicReportsDir, "latest.html"),
-      publicHtml,
-      "utf-8"
-    );
-    fs.writeFileSync(
-      path.join(options.publicReportsDir, "index.html"),
-      archiveHtml,
-      "utf-8"
-    );
-  }
+  fs.writeFileSync(publicDatedPath, publicHtml, "utf-8");
+  fs.writeFileSync(publicLatestPath, publicHtml, "utf-8");
+  fs.writeFileSync(publicIndexPath, publicArchiveHtml, "utf-8");
 
-  return { datedPath, latestPath, indexPath };
+  // 2. Report 2: Private IBKR portfolio advice (strictly local)
+  const privateHtml = renderPrivateIbkrReportHtml(options.report);
+  const privateDatedPath = path.join(privateDir, `${date}-ibkr.html`);
+  const privateLatestPath = path.join(privateDir, "latest-ibkr.html");
+
+  fs.writeFileSync(privateDatedPath, privateHtml, "utf-8");
+  fs.writeFileSync(privateLatestPath, privateHtml, "utf-8");
+
+  // 3. Local unified hub dashboard (reports/index.html)
+  const hubPath = path.join(options.reportsDir, "index.html");
+  const hubHtml = renderLocalHubHtml({
+    latestDate: date,
+    generatedAt: options.report.generatedAt,
+    timezone: options.report.timezone,
+    githubPagesBaseUrl: options.githubPagesBaseUrl,
+    archivedRows: options.archivedRows,
+  });
+  fs.writeFileSync(hubPath, hubHtml, "utf-8");
+
+  return {
+    hubPath,
+    publicDir,
+    publicDatedPath,
+    publicLatestPath,
+    publicIndexPath,
+    privateDir,
+    privateDatedPath,
+    privateLatestPath,
+  };
 }

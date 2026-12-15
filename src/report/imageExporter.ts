@@ -122,16 +122,17 @@ if (
       }
     }
 
+    const publicDir = path.join(config.reportsDir, "public");
     const htmlPath = dateArg
-      ? path.join(config.reportsDir, `${dateArg}.html`)
-      : path.join(config.reportsDir, "latest.html");
+      ? path.join(publicDir, `${dateArg}.html`)
+      : path.join(publicDir, "latest.html");
 
     const outputPath = dateArg
-      ? path.join(config.reportsDir, `${dateArg}.png`)
-      : path.join(config.reportsDir, "latest.png");
+      ? path.join(publicDir, `${dateArg}.png`)
+      : path.join(publicDir, "latest.png");
 
     const latestOutputPath = dateArg
-      ? path.join(config.reportsDir, "latest.png")
+      ? path.join(publicDir, "latest.png")
       : undefined;
 
     if (copyOnly && fs.existsSync(outputPath)) {

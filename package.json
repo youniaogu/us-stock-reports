@@ -9,6 +9,7 @@
     "ibkr:test": "tsx src/ibkr/flexClient.ts",
     "dev": "tsx src/index.ts",
     "start": "tsx src/index.ts",
+    "view": "open reports/index.html",
     "rerun": "tsx src/index.ts --force --open",
     "publish": "tsx src/publish/githubPages.ts",
     "export-image": "tsx src/report/imageExporter.ts",
