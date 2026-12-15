@@ -10,6 +10,8 @@
     "rerun": "tsx src/index.ts --force --open",
     "publish": "tsx src/publish/githubPages.ts",
     "export-image": "tsx src/report/imageExporter.ts",
+    "copy-image": "tsx src/report/imageExporter.ts --copy-only",
+    "reveal-image": "tsx src/report/imageExporter.ts --reveal",
     "dry-run": "tsx src/index.ts --dry-run",
     "schedule:install": "tsx src/schedule.ts install",
     "schedule:uninstall": "tsx src/schedule.ts uninstall",

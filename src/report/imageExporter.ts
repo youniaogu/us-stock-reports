@@ -1,8 +1,19 @@
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
+
+export function copyPngToClipboard(pngPath: string): void {
+  if (!fs.existsSync(pngPath)) {
+    throw new Error(`未找到图片文件: ${pngPath}`);
+  }
+  const escaped = pngPath.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  execFileSync("osascript", [
+    "-e",
+    `set the clipboard to (read (POSIX file "${escaped}") as «class PNGf»)`,
+  ]);
+}
 
 const BROWSER_CANDIDATES = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -91,10 +102,19 @@ if (
     const args = process.argv.slice(2);
     let dateArg: string | undefined;
     let shouldOpen = false;
+    let shouldCopy = false;
+    let copyOnly = false;
+    let revealFinder = false;
 
     for (let i = 0; i < args.length; i++) {
       if (args[i] === "--open") {
         shouldOpen = true;
+      } else if (args[i] === "--copy") {
+        shouldCopy = true;
+      } else if (args[i] === "--copy-only") {
+        copyOnly = true;
+      } else if (args[i] === "--reveal") {
+        revealFinder = true;
       } else if (args[i] === "--date" && args[i + 1]) {
         dateArg = args[++i];
       } else if (args[i].startsWith("--date=")) {
@@ -114,6 +134,18 @@ if (
       ? path.join(config.reportsDir, "latest.png")
       : undefined;
 
+    if (copyOnly && fs.existsSync(outputPath)) {
+      copyPngToClipboard(outputPath);
+      console.log(`[image] 已复制到剪贴板，直接在微信按 Cmd+V 粘贴发送: ${outputPath}`);
+      return;
+    }
+
+    if (revealFinder && fs.existsSync(outputPath)) {
+      execFile("open", ["-R", outputPath]);
+      console.log(`[image] 已在 Finder 中定位图片: ${outputPath}`);
+      return;
+    }
+
     console.log(`[image] Exporting ${htmlPath} -> ${outputPath} ...`);
     const res = await exportHtmlToPng({
       htmlPath,
@@ -123,6 +155,13 @@ if (
     console.log(`[image] 导出成功: ${res.outputPath}`);
     if (res.latestOutputPath) {
       console.log(`[image] 最新图片: ${res.latestOutputPath}`);
+    }
+    if (shouldCopy || copyOnly) {
+      copyPngToClipboard(res.outputPath);
+      console.log(`[image] 已复制到剪贴板，直接在微信按 Cmd+V 粘贴发送！`);
+    }
+    if (revealFinder) {
+      execFile("open", ["-R", res.outputPath]);
     }
     if (shouldOpen) {
       execFile("open", [res.outputPath]);

@@ -372,7 +372,8 @@ export function renderDailyReportHtml(
         </div>
       </div>
       <nav class="nav-links">
-        <a href="./${escapeHtml(report.date)}.png" target="_blank" rel="noopener">保存长图</a>
+        <a href="./${escapeHtml(report.date)}.png" download="us-stock-report-${escapeHtml(report.date)}.png">下载长图</a>
+        <a href="./${escapeHtml(report.date)}.png" target="_blank" rel="noopener">查看长图</a>
         <a href="./latest.html">最新报告</a>
         <a href="./index.html">历史归档</a>
       </nav>
