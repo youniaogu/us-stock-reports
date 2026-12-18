@@ -196,9 +196,14 @@ async function main(): Promise<void> {
     };
 
     const datedFilename = `${targetDate}.html`;
-    if (!flags.dryRun) {
-      db.saveDailyReport(report, datedFilename);
+    if (flags.dryRun) {
+      console.log(
+        `[dry-run] 预览完成（未覆盖本地 latest.html / 长图 / 数据库）。如需正式生成请运行 npm start -- --open`
+      );
+      return;
     }
+
+    db.saveDailyReport(report, datedFilename);
 
     const archivedRows = db.listArchivedReports(30);
     const files = writeReportFiles({

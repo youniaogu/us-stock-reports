@@ -118,11 +118,29 @@ export async function transcribeYouTubeVideoLocally(options: {
   let downloadedAudio: string | undefined;
 
   try {
+    const cookieArgs: string[] = [];
+    const defaultCookieFile = path.join(options.config.dataDir, "youtube-cookies.txt");
+    const explicitCookieFile = options.config.ytdlpCookiesFile;
+
+    if (explicitCookieFile && fs.existsSync(explicitCookieFile)) {
+      cookieArgs.push("--cookies", explicitCookieFile);
+      console.log(`[yt-dlp] Using cookies file: ${explicitCookieFile}`);
+    } else if (fs.existsSync(defaultCookieFile)) {
+      cookieArgs.push("--cookies", defaultCookieFile);
+      console.log(`[yt-dlp] Using cookies file: ${defaultCookieFile}`);
+    } else if (options.config.ytdlpCookiesFromBrowser) {
+      cookieArgs.push("--cookies-from-browser", options.config.ytdlpCookiesFromBrowser);
+      console.log(
+        `[yt-dlp] Using cookies from browser: ${options.config.ytdlpCookiesFromBrowser}`
+      );
+    }
+
     console.log(`[yt-dlp] Downloading audio for ${options.videoId}...`);
     await execFileAsync(
       "yt-dlp",
       [
         "--no-playlist",
+        ...cookieArgs,
         "-f",
         "bestaudio[ext=m4a]/bestaudio",
         "-o",

@@ -7,6 +7,8 @@ export interface AppConfig {
   openrouterApiKey: string;
   openrouterAnalysisModel: string;
   whisperModelName: string;
+  ytdlpCookiesFromBrowser: string;
+  ytdlpCookiesFile: string;
   youtubeChannelUrl: string;
   youtubeChannelId: string;
   timezone: string;
@@ -56,6 +58,10 @@ export function loadConfig(): AppConfig {
     whisperModelName: (
       process.env.WHISPER_MODEL_NAME ?? "ggml-large-v3-turbo-q5_0.bin"
     ).trim(),
+    ytdlpCookiesFromBrowser: (
+      process.env.YTDLP_COOKIES_FROM_BROWSER ?? "chrome"
+    ).trim(),
+    ytdlpCookiesFile: (process.env.YTDLP_COOKIES_FILE ?? "").trim(),
     youtubeChannelUrl: (
       process.env.YOUTUBE_CHANNEL_URL ?? "https://www.youtube.com/@RhinoFinance"
     ).trim(),
