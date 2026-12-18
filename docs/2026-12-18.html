@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="description" content="美股近期出现大幅反弹，标普和纳斯达克指数分别上涨3%和4.3%，创下年内第二大单日涨幅。然而，犀牛哥认为反弹的最简单部分已接近尾声，市场需要更多主动买盘支撑才能继续上行。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="犀牛哥美股视频解析 · 2026-12-18" />
+  <meta property="og:description" content="美股近期出现大幅反弹，标普和纳斯达克指数分别上涨3%和4.3%，创下年内第二大单日涨幅。然而，犀牛哥认为反弹的最简单部分已接近尾声，市场需要更多主动买盘支撑才能继续上行。" />
+  <title>犀牛哥美股视频解析 · 2026-12-18</title>
+  <style>
+  :root {
+    --bg: #0b1020;
+    --surface: #12192e;
+    --surface-2: #18223d;
+    --border: #253358;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #60a5fa;
+    --bull: #22c55e;
+    --bear: #ef4444;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px;
+  }
+  .topbar h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+  .topbar-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .nav-links { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 22px;
+  }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; margin-bottom: 20px;
+  }
+  .video-header h2 { margin: 8px 0 12px; font-size: 20px; line-height: 1.4; }
+  .video-kicker { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+  .section-label {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--accent); margin-bottom: 10px;
+  }
+  .summary-box {
+    background: var(--surface-2); border-left: 3px solid var(--accent);
+    padding: 14px 16px; border-radius: 8px; margin-bottom: 18px;
+  }
+  .summary-box p { margin: 0; }
+  .subsection { margin-top: 18px; }
+  .clean-list { margin: 0; padding-left: 20px; }
+  .clean-list li { margin-bottom: 6px; }
+  .ticker-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .ticker-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .ticker-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ticker-symbol { font-size: 16px; font-weight: 700; color: #fff; }
+  .ticker-name { font-size: 13px; color: var(--muted); margin-left: 6px; }
+  .ticker-thesis { margin: 0 0 10px; font-size: 14px; }
+  .ticker-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { color: var(--text); font-weight: 600; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge-bullish { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+  .badge-bearish { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .badge-cautious { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .badge-neutral { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
+  .badge-private { background: rgba(168,85,247,0.18); color: #c084fc; border: 1px solid rgba(168,85,247,0.4); }
+  .badge-risk-high { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .badge-risk-medium { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .badge-risk-low { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .risk-box {
+    margin-top: 18px; background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; padding: 14px 16px;
+  }
+  .risk-box .section-label { color: #fbbf24; }
+  .private-banner {
+    background: rgba(168,85,247,0.1);
+    border: 1px solid rgba(168,85,247,0.35);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;
+    font-size: 13px; color: #d8b4fe;
+  }
+  .pre-block {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px; white-space: pre-wrap; margin: 0; color: var(--text);
+  }
+  .hub-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+  .hub-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .hub-card h2 { margin: 0; font-size: 20px; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+  .btn {
+    display: inline-block; padding: 8px 14px; border-radius: 8px;
+    background: var(--accent); color: #081020; font-weight: 600; font-size: 13px;
+  }
+  .btn:hover { text-decoration: none; opacity: 0.92; }
+  .btn-secondary {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  }
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .muted { color: var(--muted); }
+  .footer {
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); text-align: center;
+  }
+  .archive-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .archive-table th, .archive-table td {
+    text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
+  }
+  .archive-table th { color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>犀牛哥美股视频解析 · 2026-12-18</h1>
+        <div class="topbar-meta">
+          <span>频道：<a href="https://www.youtube.com/@RhinoFinance" target="_blank" rel="noopener">视野环球财经</a></span>
+          <span>生成时间：2026/12/18 11:25:30</span>
+          <span>模型：deepseek/deepseek-chat-v3-0324</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="./2026-12-18.png" download="us-stock-report-2026-12-18.png">下载长图</a>
+        <a href="./2026-12-18.png" target="_blank" rel="noopener">查看长图</a>
+        <a href="./latest.html">最新一期</a>
+        <a href="./index.html">历史归档</a>
+      </nav>
+    </header>
+
+    <section class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-label">当日公开视频</div>
+        <div class="stat-value">1</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">已过滤会员节目</div>
+        <div class="stat-value">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">提及标的数</div>
+        <div class="stat-value">3</div>
+      </div>
+    </section>
+
+    
+    <section class="card video-card">
+      <div class="video-header">
+        <div>
+          <div class="video-kicker">
+            <span class="badge badge-cautious">谨慎 Cautious</span>
+            <span class="pill">本地 Whisper 语音转写 + DeepSeek</span>
+            <span class="muted">发布日期：2026-12-18</span>
+          </div>
+          <h2><a href="https://www.youtube.com/watch?v=pM8YyE6xErg" target="_blank" rel="noopener">美股 最简单部分近尾声！MU财报大幅回吐！AVGO、MRVL、NVDA、AMD、AMZN、META、MSFT！</a></h2>
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="section-label">大盘与主线定调</div>
+        <p>美股近期出现大幅反弹，标普和纳斯达克指数分别上涨3%和4.3%，创下年内第二大单日涨幅。然而，犀牛哥认为反弹的最简单部分已接近尾声，市场需要更多主动买盘支撑才能继续上行。</p>
+      </div>
+
+      <div class="subsection">
+              <div class="section-label">犀牛哥核心指引与结论</div>
+              <ul class="clean-list takeaways">
+                <li>标普在7250-7300点区间可能面临阻力，需要主动买盘支撑才能突破</li><li>半导体板块短期情绪好转但长期仍需谨慎</li><li>节前市场可能维持震荡，关注节后能否突破关键阻力位</li>
+              </ul>
+            </div>
+
+      <div class="subsection">
+              <div class="section-label">宏观与资金面要点</div>
+              <ul class="clean-list">
+                <li>美国养老金预计年底前将买入630亿美元股票，为历史上第二大再平衡操作</li><li>标普做市商在6800点上方有机械式买盘，但接近7300点后将停止买入</li>
+              </ul>
+            </div>
+
+      <div class="subsection">
+              <div class="section-label">重点标的拆解（3）</div>
+              <div class="ticker-grid">
+                
+    <div class="ticker-card">
+      <div class="ticker-header">
+        <div class="ticker-title">
+          <span class="ticker-symbol">MU</span>
+          <span class="ticker-name">美光科技</span>
+        </div>
+        <span class="badge badge-neutral">中性 Neutral</span>
+      </div>
+      <p class="ticker-thesis">美光财报表现强劲，营收和利润均超预期，但前瞻指引超出预期的幅度减小，市场对其未来增长预期趋于平缓。</p>
+      <div class="ticker-meta">
+        <div><span class="meta-label">关键点位：</span>858-998为上方强压力区间，下方支撑未明确提及</div>
+        <div><span class="meta-label">催化因素：</span>财报超预期但涨幅回吐</div>
+        <div><span class="meta-label">视频指引：</span>注意技术面压力位，避免在财报后追高</div>
+      </div>
+    </div>
+  
+    <div class="ticker-card">
+      <div class="ticker-header">
+        <div class="ticker-title">
+          <span class="ticker-symbol">AVGO</span>
+          <span class="ticker-name">博通</span>
+        </div>
+        <span class="badge badge-bullish">偏多 Bullish</span>
+      </div>
+      <p class="ticker-thesis">博通确认反转，突破372后结构开始向上，下行风险降低。</p>
+      <div class="ticker-meta">
+        <div><span class="meta-label">关键点位：</span>372为确认反转点，324为防守位</div>
+        <div><span class="meta-label">催化因素：</span>技术面突破</div>
+        <div><span class="meta-label">视频指引：</span>可考虑持有更长时间，关注结构逐步走强</div>
+      </div>
+    </div>
+  
+    <div class="ticker-card">
+      <div class="ticker-header">
+        <div class="ticker-title">
+          <span class="ticker-symbol">NVDA</span>
+          <span class="ticker-name">英伟达</span>
+        </div>
+        <span class="badge badge-cautious">谨慎 Cautious</span>
+      </div>
+      <p class="ticker-thesis">英伟达大涨11%后接近强压力位，消息面仍存在不确定性。</p>
+      <div class="ticker-meta">
+        <div><span class="meta-label">关键点位：</span>150为近期强压力位，突破后看174</div>
+        <div><span class="meta-label">催化因素：</span>商务部长为黄仁勋辩护推动股价上涨</div>
+        <div><span class="meta-label">视频指引：</span>关注能否突破150压力位，注意消息面波动</div>
+      </div>
+    </div>
+  
+              </div>
+            </div>
+
+      <div class="risk-box">
+              <div class="section-label">风险提示</div>
+              <ul class="clean-list">
+                <li>反弹过快可能导致后续买盘不足</li><li>半导体行业未来可能出现EPS调整</li><li>财报后股价可能出现意外波动</li>
+              </ul>
+            </div>
+    </section>
+  
+    
+    <section class="card">
+      <div class="section-label">历史观点回溯（跨期对比）</div>
+      <div class="history-grid">
+        
+            <div class="history-item">
+              <div class="ticker-symbol">NVDA</div>
+              <ul class="clean-list">
+                <li>
+                      <span class="muted">2026-12-15</span>
+                      <span class="badge badge-cautious">谨慎 Cautious</span>
+                      <span>英伟达面临人工智能芯片出口限制的风险，半导体板块整体承压。公司正在与Nscale就财务担保进行磋商，以帮助其获得贷款并继续建设数据中心。</span>
+                      <span class="muted">（点位：123美元上下8美元波动区间）</span>
+                    </li>
+              </ul>
+            </div>
+      </div>
+    </section>
+  
+    
+    <section class="card">
+      <div class="section-label">富途美股热点要闻 & 7×24 快讯（同期市场舆情）</div>
+      <ul class="clean-list">
+        <li>
+              <span class="pill">要闻</span>
+              <a href="https://news.futunn.com/post/1007724137/stock-price-surges-nearly-12-nvidia-transforms-into-an-ai" target="_blank" rel="noopener">股价大涨近12%！英伟达变身“AI算力房东”：自持服务器、按时收租，新模式破解客户融资困局</a>
+              <span class="muted">（华尔街见闻）</span>
+            </li><li>
+              <span class="pill">要闻</span>
+              <a href="https://news.futunn.com/post/1007710408/micron-s-q1-revenue-surged-366-beating-expectations-the-company" target="_blank" rel="noopener">美光Q1财季营收飙升366%超预期，新增360亿美元股票回购授权，CEO警告未来两年存储芯片需求面临压力</a>
+              <span class="muted">（华尔街见闻）</span>
+            </li><li>
+              <span class="pill">要闻</span>
+              <a href="https://news.futunn.com/post/1007739175/year-end-review-hong-kong-stocks-top-10-gainers-revealed" target="_blank" rel="noopener">年度盘点 | 港股十大爆升股出炉！新股霸榜，商米科技劲升近13倍成最强「妖王」；AI业绩股获资金青睐，联想、金斯瑞年内翻倍</a>
+              <span class="muted">（富途资讯）</span>
+            </li><li>
+              <span class="pill">要闻</span>
+              <a href="https://news.futunn.com/post/1007713871/trump-disappointed-so-far-with-warsh-urges-interest-rate-cuts" target="_blank" rel="noopener">特朗普对沃什“至今失望”！再度敦促降息，助力偿还巨额国债</a>
+              <span class="muted">（金十数据）</span>
+            </li><li>
+              <span class="pill">要闻</span>
+              <a href="https://news.futunn.com/post/1007737614/blue-origin-s-launch-order-backlog-exceeds-30-billion-deutsche" target="_blank" rel="noopener">蓝色起源发射订单积压超300亿美元 德银：有望成SpaceX有力竞争者</a>
+              <span class="muted">（智通财经APP）</span>
+            </li><li>
+              <span class="pill">要闻</span>
+              <a href="https://news.futunn.com/post/1007708940/lutnick-defended-nvidia-during-a-congressional-hearing-stating-that-jensen" target="_blank" rel="noopener">卢特尼克国会听证为英伟达风波辩护，称黄仁勋不应被起诉，预告AI芯片“自毁”规则</a>
+              <span class="muted">（华尔街见闻）</span>
+            </li><li>
+              <span class="pill">快讯</span>
+              <a href="https://news.futunn.com/flash/1007739056/south-korea-s-ministry-of-trade-the-texas-power-project" target="_blank" rel="noopener">韩国贸易部：得克萨斯州电力项目现已进入施工前阶段，项目将为人工智能数据中心提供6.5吉瓦装机容量。</a>
+              <span class="muted">（富途7×24快讯）</span>
+            </li><li>
+              <span class="pill">快讯</span>
+              <a href="https://news.futunn.com/flash/1007739048/the-south-korean-ministry-of-trade-confirmed-that-south-korea" target="_blank" rel="noopener">韩国贸易部确认，韩国批准对美国电力项目投资76亿美元的第二批资金，拨款将于12月22日前完成。首个美国战略投资项目总成本</a>
+              <span class="muted">（富途7×24快讯）</span>
+            </li><li>
+              <span class="pill">快讯</span>
+              <a href="https://news.futunn.com/flash/1007738327/us-southern-command-confirmed-intelligence-indicates-that-the-vessel-is" target="_blank" rel="noopener">美国南方司令部：已确认的情报显示，该船只积极参与贩毒活动。</a>
+              <span class="muted">（富途7×24快讯）</span>
+            </li><li>
+              <span class="pill">快讯</span>
+              <a href="https://news.futunn.com/flash/1007737408/bank-of-japan-driven-by-factors-such-as-rising-import" target="_blank" rel="noopener">日本央行：受进口价格上涨等因素影响，CPI持续上升，近期约为2.5%。</a>
+              <span class="muted">（富途7×24快讯）</span>
+            </li>
+      </ul>
+    </section>
+  
+
+    <footer class="footer">
+      US Stock Specialist Agent · 公开视频观点解析，仅供研究参考，不构成任何投资建议。
+    </footer>
+  </div>
+</body>
+</html>
