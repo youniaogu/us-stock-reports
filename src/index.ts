@@ -8,6 +8,11 @@ import { fetchFutuHotNews } from "./news/futu.js";
 import { publishReportsToGitHubPages } from "./publish/githubPages.js";
 import { writeReportFiles } from "./report/htmlGenerator.js";
 import { exportHtmlToPng } from "./report/imageExporter.js";
+import {
+  sendMacNotification,
+  writeAgentStatus,
+  type AgentStatusPayload,
+} from "./status.js";
 import { AgentDatabase } from "./storage/db.js";
 import type { DailyReport, VideoAnalysis } from "./types.js";
 import { fetchDailyPublicVideos } from "./youtube/channel.js";
@@ -60,6 +65,24 @@ async function main(): Promise<void> {
   );
   console.log("========================================");
 
+  const startedAt = new Date().toISOString();
+  const scheduleDesc = "每天 12:00（关机/休眠后开机自动补跑）";
+  const updateStatus = (
+    partial: Partial<AgentStatusPayload> & {
+      state: AgentStatusPayload["state"];
+      stage: string;
+    }
+  ) => {
+    if (flags.dryRun) return;
+    writeAgentStatus(config.reportsDir, {
+      date: targetDate,
+      startedAt,
+      updatedAt: new Date().toISOString(),
+      schedule: scheduleDesc,
+      ...partial,
+    });
+  };
+
   const db = new AgentDatabase(config.dataDir);
 
   try {
@@ -79,6 +102,12 @@ async function main(): Promise<void> {
         );
         const hubPath = path.join(config.reportsDir, "index.html");
         if (fs.existsSync(publicHtmlPath)) {
+          updateStatus({
+            state: "skipped_cached",
+            stage: `今日（${targetDate}）研报已生成，自动跳过重复运行`,
+            finishedAt: existing.generatedAt,
+            videoCount: existing.videoCount,
+          });
           console.log(
             `[cache] ${targetDate} 的两份研报已于 ${new Date(existing.generatedAt).toLocaleString("zh-CN", { timeZone: config.timezone })} 生成（包含 ${existing.videoCount} 条视频），跳过重复执行。`
           );
@@ -107,6 +136,11 @@ async function main(): Promise<void> {
         }
       }
     }
+
+    updateStatus({
+      state: "running",
+      stage: "步骤 1/5：正在扫描犀牛哥今日公开视频...",
+    });
 
     // 1. Fetch today's public videos only (excluding members-only)
     const feed = await fetchDailyPublicVideos({
@@ -143,6 +177,12 @@ async function main(): Promise<void> {
           keyTakeaways: [],
         });
       } else {
+        updateStatus({
+          state: "running",
+          stage: `步骤 2/5：正在下载音频、本地 Whisper 转写并由 DeepSeek 解析视频...`,
+          videoCount: feed.videos.length,
+          videoTitle: video.title,
+        });
         const analysis = await analyzeVideo(video, config);
         analyses.push(analysis);
         db.saveVideoAnalysis(analysis);
@@ -157,6 +197,13 @@ async function main(): Promise<void> {
       mentionedTickers,
       targetDate
     );
+
+    updateStatus({
+      state: "running",
+      stage: "步骤 3/5：正在拉取 IBKR 持仓与富途热点新闻并做综合诊断...",
+      videoCount: feed.videos.length,
+      videoTitle: feed.videos[0]?.title,
+    });
 
     // 4. Fetch Futu hot news & 7x24 flashes + IBKR portfolio snapshot in parallel
     const [futuNews, ibkrSnapshot] = await Promise.all([
@@ -220,6 +267,12 @@ async function main(): Promise<void> {
     console.log(`[private]报告2（IBKR建议）: ${files.privateDatedPath}`);
 
     if (!flags.dryRun) {
+      updateStatus({
+        state: "running",
+        stage: "步骤 4/5：正在生成双报告 HTML 与高清长图...",
+        videoCount: feed.videos.length,
+        videoTitle: feed.videos[0]?.title,
+      });
       try {
         // Export Report 1 (Public WeChat-safe PNG)
         const publicPng = await exportHtmlToPng({
@@ -244,6 +297,12 @@ async function main(): Promise<void> {
     }
 
     if (!flags.dryRun && !flags.noPublish && config.githubPagesEnabled) {
+      updateStatus({
+        state: "running",
+        stage: "步骤 5/5：正在推送公开解析与长图到 GitHub Pages...",
+        videoCount: feed.videos.length,
+        videoTitle: feed.videos[0]?.title,
+      });
       try {
         // ONLY publish reports/public/ (never reports/private/)
         const pub = publishReportsToGitHubPages({
@@ -266,9 +325,37 @@ async function main(): Promise<void> {
       }
     }
 
+    updateStatus({
+      state: "success",
+      stage:
+        feed.videos.length > 0
+          ? `今日（${targetDate}）分析已完成（${feed.videos.length} 条视频）`
+          : `今日（${targetDate}）扫描完成，暂无公开新视频`,
+      finishedAt: new Date().toISOString(),
+      videoCount: feed.videos.length,
+      videoTitle: feed.videos[0]?.title,
+    });
+
+    sendMacNotification(
+      "美股投研 Agent 已更新",
+      feed.videos.length > 0
+        ? `${targetDate} 双报告与长图已生成，打开书签工作台即可查看`
+        : `${targetDate} 今日暂无公开新视频`
+    );
+
     if (flags.openBrowser) {
       execFile("open", [files.hubPath]);
     }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    updateStatus({
+      state: "error",
+      stage: "运行失败（可查看下方报错详情）",
+      finishedAt: new Date().toISOString(),
+      errorMessage: msg,
+    });
+    sendMacNotification("美股投研 Agent 运行失败", msg);
+    throw err;
   } finally {
     db.close();
   }

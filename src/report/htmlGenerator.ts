@@ -629,6 +629,7 @@ export function renderLocalHubHtml(options: {
         </div>
       </div>
       <nav class="nav-links">
+        <a href="javascript:location.reload()">刷新状态</a>
         ${
           options.githubPagesBaseUrl
             ? `<a href="${escapeHtml(options.githubPagesBaseUrl)}/latest.html" target="_blank" rel="noopener">外网公开版 ↗</a>`
@@ -636,6 +637,18 @@ export function renderLocalHubHtml(options: {
         }
       </nav>
     </header>
+
+    <section id="live-status-panel" class="card" style="padding:16px 20px; margin-bottom:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <div class="section-label" style="margin-bottom:4px;">定时任务与实时运行状态</div>
+          <div id="status-headline" style="font-size:15px; font-weight:600;">正在读取最新运行状态...</div>
+          <div id="status-subline" class="muted" style="font-size:13px; margin-top:4px;">定时计划：每天 12:00（关机/休眠后开机自动补跑）</div>
+        </div>
+        <div id="status-badge"></div>
+      </div>
+      <pre id="status-error" class="pre-block" style="display:none; margin-top:12px; color:#fca5a5; border-color:rgba(239,68,68,0.4);"></pre>
+    </section>
 
     <section class="hub-grid">
       <div class="hub-card">
@@ -696,6 +709,40 @@ export function renderLocalHubHtml(options: {
       US Stock Specialist Agent · 每天中午 12:00 自动更新 · 本地入口：reports/index.html
     </footer>
   </div>
+  <script src="./status.js"></script>
+  <script>
+    (function () {
+      var s = window.__AGENT_STATUS__;
+      var headline = document.getElementById("status-headline");
+      var subline = document.getElementById("status-subline");
+      var badge = document.getElementById("status-badge");
+      var errBox = document.getElementById("status-error");
+      if (!s) {
+        headline.textContent = "尚无实时状态记录（下次运行后自动显示）";
+        return;
+      }
+      var map = {
+        running: { text: "运行中...", cls: "badge-cautious" },
+        success: { text: "运行正常 · 已完成", cls: "badge-bullish" },
+        skipped_cached: { text: "今日已完成（防重跳过）", cls: "badge-bullish" },
+        error: { text: "最近一次运行失败", cls: "badge-bearish" }
+      };
+      var meta = map[s.state] || { text: s.state, cls: "badge-neutral" };
+      badge.innerHTML = '<span class="badge ' + meta.cls + '">' + meta.text + '</span>';
+      headline.textContent = "[" + s.date + "] " + s.stage;
+      var updated = s.updatedAt ? new Date(s.updatedAt).toLocaleString("zh-CN") : "-";
+      var parts = ["最近更新：" + updated, "定时计划：" + (s.schedule || "每天 12:00")];
+      if (s.videoTitle) parts.push("视频：" + s.videoTitle);
+      subline.textContent = parts.join(" · ");
+      if (s.errorMessage) {
+        errBox.style.display = "block";
+        errBox.textContent = "报错详情：" + s.errorMessage;
+      }
+      if (s.state === "running") {
+        setTimeout(function () { location.reload(); }, 10000);
+      }
+    })();
+  </script>
 </body>
 </html>`;
 }
